@@ -1,0 +1,64 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+/**
+ * Progressive enhancement of the hero floor.
+ * First paint: the SVG tile strip (children), which also fixes the box size: zero layout shift.
+ * On capable devices, once the page is idle, the raw-WebGL2 "Llum de persiana" floor
+ * (≈6 KB, no three.js) fades in over it. Reduced motion, Save-Data, low memory or
+ * no WebGL2 → the SVG stays.
+ */
+export default function HeroFloor({ children }: { children: React.ReactNode }) {
+  const host = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [live, setLive] = useState(false);
+  const [enabled, setEnabled] = useState(false);
+
+  useEffect(() => {
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
+    const ok =
+      matchMedia("(prefers-reduced-motion: no-preference) and (min-width: 360px)").matches &&
+      !nav.connection?.saveData &&
+      (nav.deviceMemory ?? 8) >= 4 &&
+      !!document.createElement("canvas").getContext("webgl2");
+    setEnabled(ok);
+  }, []);
+
+  useEffect(() => {
+    if (!enabled || !host.current || !canvas.current) return;
+    let dispose: (() => void) | undefined;
+    let cancelled = false;
+    const start = () =>
+      import("./persiana").then(({ createPersiana }) => {
+        if (cancelled || !host.current || !canvas.current) return;
+        try {
+          // pointer events come from the whole hero, so the light follows the cursor everywhere
+          const hero = host.current.closest("section") ?? host.current;
+          dispose = createPersiana({ canvas: canvas.current, host: hero as HTMLElement, onFirstFrame: () => setLive(true) });
+        } catch (e) {
+          console.warn("[hero] WebGL floor unavailable, keeping the SVG", e);
+          setLive(false);
+        }
+      });
+    // let the headline's CSS intro play first, then use idle time
+    const t = window.setTimeout(() => {
+      if ("requestIdleCallback" in window) window.requestIdleCallback(start, { timeout: 2000 });
+      else start();
+    }, 1200);
+    return () => { cancelled = true; window.clearTimeout(t); dispose?.(); };
+  }, [enabled]);
+
+  return (
+    <div ref={host} className='hero-floor relative' data-webgl={live ? "on" : "off"}>
+      <div className={`hero-floor-svg transition-opacity duration-700 ${live ? "opacity-0" : "opacity-100"}`}>{children}</div>
+      {enabled && (
+        <canvas
+          ref={canvas}
+          aria-hidden='true'
+          className={`hero-floor-canvas transition-opacity duration-1000 ${live ? "opacity-100" : "opacity-0"}`}
+        />
+      )}
+    </div>
+  );
+}

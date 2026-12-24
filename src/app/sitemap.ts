@@ -1,37 +1,39 @@
 import type { MetadataRoute } from "next";
-import { SITE } from "@/data/site";
-import { getBlogsSlugs, getBlogsBySlug } from "@/lib/blogmarkdown";
-import { getPostSlugs } from "@/lib/markdown";
+import { routing } from "@/i18n/routing";
+import { absoluteUrl, localePath } from "@/lib/seo";
+import { getPost, getPostSlugs, getProjectSlugs, getServiceSlugs, hasTranslation } from "@/lib/content";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
-  const staticPages = ["", "/about", "/projects", "/blog", "/contact", "/privacy-policy", "/terms-and-conditions"].map(
-    (path) => ({
-      url: `${SITE.url}${path}`,
-      lastModified: now,
-      changeFrequency: "monthly" as const,
-      priority: path === "" ? 1 : 0.7,
-    })
+type Entry = MetadataRoute.Sitemap[number];
+
+function entry(path: string, locales: readonly string[], opts: Partial<Entry> = {}): Entry[] {
+  const languages = Object.fromEntries(locales.map((l) => [l, absoluteUrl(localePath(l, path))]));
+  return locales.map((l) => ({ url: absoluteUrl(localePath(l, path)), alternates: { languages }, ...opts }));
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const all = routing.locales;
+  const pages = ["/", "/services", "/pricing", "/projects", "/about", "/blog", "/contact"].flatMap((p) =>
+    entry(p, all, { changeFrequency: "monthly", priority: p === "/" ? 1 : 0.8 })
   );
-
-  const blogs = getBlogsSlugs().map((file) => {
-    const slug = file.replace(/\.mdx$/, "");
-    const blog = getBlogsBySlug(slug, ["date"]);
-    const date = blog?.date ? new Date(blog.date) : now;
-    return {
-      url: `${SITE.url}/blog/${slug}`,
-      lastModified: isNaN(date.getTime()) ? now : date,
-      changeFrequency: "monthly" as const,
-      priority: 0.6,
-    };
-  });
-
-  const projects = getPostSlugs().map((file) => ({
-    url: `${SITE.url}/projects/${file.replace(/\.mdx$/, "")}`,
-    lastModified: now,
-    changeFrequency: "yearly" as const,
-    priority: 0.6,
-  }));
-
-  return [...staticPages, ...blogs, ...projects];
+  const legal = ["/privacy-policy", "/terms-and-conditions"].flatMap((p) => entry(p, all, { changeFrequency: "yearly", priority: 0.2 }));
+  const services = getServiceSlugs().flatMap((slug) =>
+    entry(`/services/${slug}`, all.filter((l) => hasTranslation("services", slug, l)), { changeFrequency: "monthly", priority: 0.9 })
+  );
+  const projects = getProjectSlugs().flatMap((slug) =>
+    entry(`/projects/${slug}`, all.filter((l) => hasTranslation("projects", slug, l)), { changeFrequency: "yearly", priority: 0.7 })
+  );
+  const posts = (
+    await Promise.all(
+      getPostSlugs().map(async (slug) => {
+        const post = await getPost(slug, routing.defaultLocale);
+        const date = post?.updated ? new Date(post.updated) : undefined;
+        return entry(`/blog/${slug}`, all.filter((l) => hasTranslation("blogs", slug, l)), {
+          changeFrequency: "yearly",
+          priority: 0.6,
+          ...(date && !isNaN(+date) ? { lastModified: date } : {}),
+        });
+      })
+    )
+  ).flat();
+  return [...pages, ...services, ...projects, ...posts, ...legal];
 }

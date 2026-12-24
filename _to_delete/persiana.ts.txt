@@ -1,0 +1,430 @@
+/**
+ * "Llum de persiana" — a floor of Mallorcan hydraulic tiles in shutter light.
+ *
+ * One full-screen triangle, one fragment shader, raw WebGL2 (no three.js):
+ *  · Every pixel casts a ray from the camera and hits the floor plane analytically,
+ *    so perspective is exact, tiles are infinite and the cost is one draw call.
+ *  · Tiles are procedural: grout, bevelled glazed edges, hand-laid unevenness,
+ *    motifs from a mipmapped texture array (no bleeding between motifs).
+ *  · Light: afternoon sun through a green persiana, slatted bands drifting slowly;
+ *    the pointer moves the window; glaze catches highlights only where the light falls.
+ *  · The floor fades to transparent with distance, so the paper shows through: no canvas edge.
+ *  · Renders only while something moves; 30 fps when idle; adaptive resolution;
+ *    stops when off screen or the tab is hidden; frees every GPU resource on dispose.
+ */
+import { MOTIF_PATHS } from "../tiles/motifs";
+
+// ── Floor composition: a rajola "carpet" in the brand palette ────────────────────────
+const PALETTE: [string, string][] = [
+  ["#062a4d", "#3fd0c9"], // 0 mar / cala
+  ["#3fd0c9", "#062a4d"], // 1 cala / mar
+  ["#1f4a33", "#8fd48a"], // 2 persiana / verd
+  ["#5a1e10", "#f0703f"], // 3 teula / terracota
+  ["#f0703f", "#15120e"], // 4 terracota / ink
+  ["#f3eee4", "#15120e"], // 5 calç / ink
+  ["#15120e", "#f3eee4"], // 6 ink / calç
+];
+const GRID_W = 64, GRID_H = 48; // repeats beyond this
+
+type Cell = { motif: number; pair: number; rot: number };
+
+/** Field of rosettes (4 quarter-discs make a circle), crossed by bands, like an old Palma floor. */
+function compose(): Cell[] {
+  const cells: Cell[] = [];
+  for (let z = 0; z < GRID_H; z++) {
+    for (let x = 0; x < GRID_W; x++) {
+      const band = z % 12; // a border band every 12 rows
+      let c: Cell;
+      if (band === 6) c = { motif: 2, pair: 3, rot: x % 2 ? 1 : 0 }; // a band of diagonal halves, teula
+      else {
+        const qx = x % 2, qz = z % 2; // quadrant inside a 2×2 rosette
+        const rot = [[2, 1], [3, 0]][qz][qx];
+        const block = (Math.floor(x / 2) + Math.floor(z / 2)) % 2;
+        c = block ? { motif: 0, pair: 0, rot } : { motif: 6, pair: 2, rot: (rot + qx) % 4 };
+      }
+      cells.push(c);
+    }
+  }
+  return cells;
+}
+
+const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+// sRGB → linear so lighting maths happens in linear space
+const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+
+const VERT = `#version 300 es
+in vec2 aPos;
+out vec2 vNdc;
+void main() { vNdc = aPos; gl_Position = vec4(aPos, 0.0, 1.0); }`;
+
+const FRAG = `#version 300 es
+precision highp float;
+precision highp sampler2DArray;
+in vec2 vNdc;
+out vec4 outColor;
+
+uniform sampler2DArray uMotifs;
+uniform sampler2D uData;        // r: motif/255, g: pair/255, b: turn (0..4 quarter turns)/4
+uniform vec3 uBg[7];
+uniform vec3 uFg[7];
+uniform vec3 uCam, uRight, uUp, uFwd;
+uniform float uTan, uAspect, uTime;
+uniform vec2 uWindow;           // centre of the light patch on the floor (x, z)
+uniform float uSlatAngle;
+uniform vec2 uHover;            // hovered cell
+uniform float uHoverAmt;
+uniform vec2 uGrid;
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
+}
+vec2 rot(vec2 p, float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c) * (p - 0.5) + 0.5; }
+
+void main() {
+  vec3 dir = normalize(uFwd + vNdc.x * uAspect * uTan * uRight + vNdc.y * uTan * uUp);
+  if (dir.y > -0.0005) { outColor = vec4(0.0); return; }
+  float t = -uCam.y / dir.y;
+  vec3 P = uCam + t * dir;
+  vec2 w = P.xz;
+
+  vec2 cell = floor(w);
+  vec2 f = fract(w);
+  vec2 fw = fwidth(w);
+
+  // per-tile data
+  ivec2 ic = ivec2(mod(cell, uGrid));
+  vec4 d = texelFetch(uData, ic, 0);
+  float motif = floor(d.r * 255.0 + 0.5);
+  int pair = int(floor(d.g * 255.0 + 0.5));
+  float turn = d.b * 4.0 * 1.5707963;
+
+  // grout and bevel
+  float g = 0.012;                                   // grout half-width
+  vec2 e2 = min(f, 1.0 - f);
+  float edge = min(e2.x, e2.y);
+  float aa = max(fw.x, fw.y) * 1.2;
+  float tileMask = smoothstep(g, g + aa, edge);
+  float bevel = 1.0 - smoothstep(g, g + 0.05, edge);   // 1 at the glazed rim
+  vec2 out2 = (e2.x < e2.y) ? vec2(f.x < 0.5 ? -1.0 : 1.0, 0.0) : vec2(0.0, f.y < 0.5 ? -1.0 : 1.0);
+
+  // hand-laid: every tile leans a little, glaze has gentle undulation
+  float h1 = hash(cell), h2 = hash(cell + 17.3);
+  vec3 n = vec3(0.0, 1.0, 0.0);
+  n.xz += (vec2(h1, h2) - 0.5) * 0.045;
+  n.xz += out2 * bevel * 0.55;
+  n.xz += (vec2(noise(w * 6.0), noise(w * 6.0 + 9.1)) - 0.5) * 0.03;
+  n = normalize(n);
+
+  // motif (texture array has mipmaps; gradients from continuous world coords)
+  vec2 uv = rot(vec2(f.x, f.y), -turn);
+  vec2 dx = dFdx(w), dy = dFdy(w);
+  float m = textureGrad(uMotifs, vec3(uv, motif), dx, dy).r;
+  vec3 albedo = mix(uBg[pair], uFg[pair], m);
+  albedo *= 0.95 + 0.1 * h1;                          // kiln variation
+  vec3 grout = vec3(0.30, 0.27, 0.23);
+  albedo = mix(grout, albedo, tileMask);
+
+  // hovered tile: lifted a hair, its grout in shadow
+  float hov = uHoverAmt * step(abs(cell.x - uHover.x) + abs(cell.y - uHover.y), 0.5);
+  albedo *= 1.0 + 0.08 * hov * tileMask;
+  albedo *= 1.0 - 0.35 * hov * (1.0 - tileMask);
+
+  // ── light through the persiana ──
+  vec3 sun = normalize(vec3(-0.55, 0.62, -0.56));
+  vec2 lp = w - uWindow;
+  float ca = cos(uSlatAngle), sa = sin(uSlatAngle);
+  vec2 q = vec2(ca * lp.x - sa * lp.y, sa * lp.x + ca * lp.y);
+  // window patch: a soft parallelogram, wider far away
+  float pane = smoothstep(4.8, 2.6, abs(q.x)) * smoothstep(7.5, 4.5, abs(q.y + 1.0));
+  // slats: soft bands, the penumbra widens with distance from the window
+  float soft = 0.08 + 0.05 * abs(q.y);
+  float s = fract(q.y * 1.35 + uTime * 0.018);
+  float slat = smoothstep(0.0, soft, s) * smoothstep(0.62, 0.62 - soft, s);
+  float lit = pane * slat;
+
+  vec3 V = normalize(uCam - P);
+  vec3 H = normalize(sun + V);
+  float ndl = max(dot(n, sun), 0.0);
+  vec3 warm = vec3(1.0, 0.86, 0.66);
+  vec3 col = albedo * (vec3(0.40, 0.41, 0.45) + warm * 1.55 * lit * ndl);
+  // glaze: sharp highlight only where the sun reaches, strongest on the bevelled rims
+  float spec = pow(max(dot(n, H), 0.0), 60.0) * (0.5 + 1.6 * bevel) * tileMask;
+  float fres = pow(1.0 - max(dot(n, V), 0.0), 5.0);
+  col += warm * spec * (0.15 + lit) * 2.6;
+  col += vec3(0.9, 0.92, 0.95) * fres * 0.10 * tileMask;     // sky sheen on the glaze
+  // contact darkness in the grout
+  col *= 1.0 - 0.18 * (1.0 - tileMask);
+
+  // the floor dissolves into the page (transparent canvas, so the paper grain shows through):
+  // with distance, and upward in the frame so the headline sits on calm paper
+  float fade = max(smoothstep(7.5, 14.0, t), smoothstep(-0.2, 0.55, vNdc.y));
+  float a = 1.0 - fade;
+  col += (hash(gl_FragCoord.xy + uTime) - 0.5) / 255.0;   // tiny dither against banding
+  vec3 srgb = pow(max(col, 0.0), vec3(1.0 / 2.2));
+  outColor = vec4(srgb * a, a);
+}`;
+
+type Options = { canvas: HTMLCanvasElement; host: HTMLElement; onFirstFrame: () => void };
+
+export function createPersiana({ canvas, host, onFirstFrame }: Options) {
+  const ctx2 = canvas.getContext("webgl2", { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: "low-power", preserveDrawingBuffer: false });
+  if (!ctx2) throw new Error("no webgl2");
+  const gl: WebGL2RenderingContext = ctx2;
+
+  const shader = (type: number, src: string) => {
+    const s = gl.createShader(type)!;
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || "shader");
+    return s;
+  };
+  const vs = shader(gl.VERTEX_SHADER, VERT), fs = shader(gl.FRAGMENT_SHADER, FRAG);
+  const prog = gl.createProgram()!;
+  gl.attachShader(prog, vs); gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) || "link");
+  gl.useProgram(prog);
+
+  // full-screen triangle
+  const vao = gl.createVertexArray()!;
+  gl.bindVertexArray(vao);
+  const buf = gl.createBuffer()!;
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, "aPos");
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+  // motifs → texture array, one layer per motif, mipmapped
+  const S = 256;
+  const motifTex = gl.createTexture()!;
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D_ARRAY, motifTex);
+  gl.texStorage3D(gl.TEXTURE_2D_ARRAY, Math.log2(S) + 1, gl.R8, S, S, MOTIF_PATHS.length);
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = S;
+  const ctx = cv.getContext("2d", { willReadFrequently: true })!;
+  const layer = new Uint8Array(S * S);
+  MOTIF_PATHS.forEach((mp, i) => {
+    ctx.clearRect(0, 0, S, S);
+    ctx.save();
+    ctx.scale(S / 100, S / 100);
+    ctx.fillStyle = "#fff";
+    ctx.fill(new Path2D(mp.d), mp.evenodd ? "evenodd" : "nonzero");
+    ctx.restore();
+    const px = ctx.getImageData(0, 0, S, S).data;
+    // row 0 of the image → v=0: on the floor v grows with z (towards the viewer), like the SVG's y
+    for (let j = 0; j < S * S; j++) layer[j] = px[j * 4 + 3];
+    gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, S, S, 1, gl.RED, gl.UNSIGNED_BYTE, layer);
+  });
+  gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
+  if (aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+
+  // per-tile data
+  const cells = compose();
+  const turn = cells.map((c) => c.rot); // animated quarter turns (float)
+  const target = turn.slice();
+  const data = new Uint8Array(GRID_W * GRID_H * 4);
+  const writeCell = (i: number) => {
+    data[i * 4] = cells[i].motif;
+    data[i * 4 + 1] = cells[i].pair;
+    data[i * 4 + 2] = Math.round(((((turn[i] % 4) + 4) % 4) / 4) * 255);
+    data[i * 4 + 3] = 255;
+  };
+  cells.forEach((_, i) => writeCell(i));
+  const dataTex = gl.createTexture()!;
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, dataTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, GRID_W, GRID_H, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+
+  const U = (n: string) => gl.getUniformLocation(prog, n);
+  gl.uniform1i(U("uMotifs"), 0);
+  gl.uniform1i(U("uData"), 1);
+  gl.uniform3fv(U("uBg"), PALETTE.flatMap(([b]) => hex(b).map(lin)));
+  gl.uniform3fv(U("uFg"), PALETTE.flatMap(([, f]) => hex(f).map(lin)));
+  gl.uniform2f(U("uGrid"), GRID_W, GRID_H);
+  const uCam = U("uCam"), uRight = U("uRight"), uUp = U("uUp"), uFwd = U("uFwd"), uTan = U("uTan"), uAspect = U("uAspect");
+  const uTime = U("uTime"), uWindow = U("uWindow"), uSlat = U("uSlatAngle"), uHover = U("uHover"), uHoverAmt = U("uHoverAmt");
+
+  // ── camera ──
+  const fov = 38;
+  gl.uniform1f(uTan, Math.tan((fov * Math.PI) / 360));
+  const cam = { x: 0, y: 4.6, z: 4.4 };
+  const look = { x: 0, y: 0, z: -0.6 };
+  const sub = (a: number[], b: number[]) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const norm = (a: number[]) => { const l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; };
+  const cross = (a: number[], b: number[]) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  let basis = { r: [1, 0, 0], u: [0, 1, 0], f: [0, 0, -1], c: [0, 0, 0] };
+  const setCamera = (px: number, py: number) => {
+    const c = [cam.x + px * 0.35, cam.y + py * 0.12, cam.z];
+    const f = norm(sub([look.x + px * 0.15, look.y, look.z], c));
+    const r = norm(cross(f, [0, 1, 0]));
+    const u = cross(r, f);
+    basis = { r, u, f, c };
+    gl.uniform3fv(uCam, c); gl.uniform3fv(uRight, r); gl.uniform3fv(uUp, u); gl.uniform3fv(uFwd, f);
+  };
+
+  // screen → floor cell (same maths as the shader)
+  const cellAt = (clientX: number, clientY: number) => {
+    const rect = canvas.getBoundingClientRect();
+    const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = 1 - ((clientY - rect.top) / rect.height) * 2;
+    if (nx < -1 || nx > 1 || ny < -1 || ny > 1 || ny > 0.15) return null; // only where the floor is visible
+    const tn = Math.tan((fov * Math.PI) / 360), asp = rect.width / rect.height;
+    const d = norm([0, 1, 2].map((k) => basis.f[k] + nx * asp * tn * basis.r[k] + ny * tn * basis.u[k]));
+    if (d[1] > -0.0005) return null;
+    const t = -basis.c[1] / d[1];
+    if (t > 9) return null;
+    return { x: Math.floor(basis.c[0] + t * d[0]), z: Math.floor(basis.c[2] + t * d[2]) };
+  };
+  const indexOf = (c: { x: number; z: number }) => {
+    const x = ((c.x % GRID_W) + GRID_W) % GRID_W, z = ((c.z % GRID_H) + GRID_H) % GRID_H;
+    return z * GRID_W + x;
+  };
+
+  // ── state ──
+  const ptr = { x: 0, y: 0, tx: 0, ty: 0, active: false };
+  let hover: { x: number; z: number } | null = null, hoverAmt = 0;
+  const win = { x: 1.2, z: -1.5, tx: 1.2, tz: -1.5 };
+  let slat = -0.42, slatT = -0.42;
+  const turning = new Set<number>();
+  let wake = performance.now();
+
+  const onMove = (e: PointerEvent) => {
+    const r = host.getBoundingClientRect();
+    ptr.tx = ((e.clientX - r.left) / r.width) * 2 - 1;
+    ptr.ty = ((e.clientY - r.top) / r.height) * 2 - 1;
+    ptr.active = true;
+    hover = cellAt(e.clientX, e.clientY);
+    // the pointer moves the window: the light patch follows, the slats lean
+    win.tx = 1.2 + ptr.tx * 2.6;
+    win.tz = -1.5 + ptr.ty * 1.2;
+    slatT = -0.42 + ptr.tx * 0.16;
+    kick();
+  };
+  const onLeave = () => { ptr.active = false; ptr.tx = 0; ptr.ty = 0; hover = null; win.tx = 1.2; win.tz = -1.5; slatT = -0.42; kick(); };
+  const onClick = (e: MouseEvent) => {
+    if ((e.target as HTMLElement).closest("a, button, input, label")) return;
+    const c = cellAt(e.clientX, e.clientY);
+    if (!c) return;
+    const i = indexOf(c);
+    target[i] += 1; // a quarter turn, like re-laying a tile
+    turning.add(i);
+    kick();
+  };
+  host.addEventListener("pointermove", onMove);
+  host.addEventListener("pointerleave", onLeave);
+  host.addEventListener("click", onClick);
+
+  // ── size & adaptive resolution ──
+  let dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+  const resize = () => {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = Math.max(1, Math.round(w * dpr));
+    canvas.height = Math.max(1, Math.round(h * dpr));
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform1f(uAspect, w / Math.max(1, h));
+    kick();
+  };
+  const ro = new ResizeObserver(resize);
+  ro.observe(canvas);
+
+  // ── loop ──
+  let raf = 0, visible = true, first = true, last = performance.now(), lastDraw = 0;
+  let slow = 0, frames = 0;
+  const t0 = performance.now();
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function kick() { wake = performance.now(); if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame); }
+
+  // an idle installation: now and then a tile turns on its own
+  let nextAuto = performance.now() + 3500;
+
+  function frame(now: number) {
+    raf = 0;
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const interacting = now - wake < 1200 || turning.size > 0;
+    // idle: 30 fps is plenty for drifting light
+    if (!interacting && now - lastDraw < 32) { raf = requestAnimationFrame(frame); return; }
+
+    if (!reduce && now > nextAuto) {
+      const c = { x: Math.floor(Math.random() * 10 - 5), z: Math.floor(-Math.random() * 6) };
+      const i = indexOf(c);
+      target[i] += Math.random() < 0.5 ? 1 : -1;
+      turning.add(i);
+      nextAuto = now + 4000 + Math.random() * 3000;
+    }
+
+    const k = 1 - Math.exp(-dt * 4);
+    ptr.x += (ptr.tx - ptr.x) * k; ptr.y += (ptr.ty - ptr.y) * k;
+    win.x += (win.tx - win.x) * k * 0.6; win.z += (win.tz - win.z) * k * 0.6;
+    slat += (slatT - slat) * k * 0.6;
+    hoverAmt += ((hover ? 1 : 0) - hoverAmt) * (1 - Math.exp(-dt * 10));
+
+    let dirty = false;
+    for (const i of turning) {
+      const v = target[i] - turn[i];
+      turn[i] += v * (1 - Math.exp(-dt * 9));
+      if (Math.abs(v) < 0.002) { turn[i] = target[i]; turning.delete(i); }
+      writeCell(i);
+      dirty = true;
+    }
+    if (dirty) {
+      gl.activeTexture(gl.TEXTURE1);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, GRID_W, GRID_H, gl.RGBA, gl.UNSIGNED_BYTE, data);
+    }
+
+    setCamera(ptr.x, ptr.y);
+    gl.uniform1f(uTime, reduce ? 0 : (now - t0) / 1000);
+    gl.uniform2f(uWindow, win.x, win.z);
+    gl.uniform1f(uSlat, slat);
+    if (hover) gl.uniform2f(uHover, hover.x, hover.z);
+    gl.uniform1f(uHoverAmt, hoverAmt);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    lastDraw = now;
+
+    // adaptive quality: if frames are slow, render fewer pixels
+    frames++;
+    if (dt > 0.024) slow++;
+    if (frames === 90) {
+      if (slow > 30 && dpr > 0.75) { dpr = Math.max(0.75, dpr * 0.75); resize(); }
+      frames = 0; slow = 0;
+    }
+
+    if (first) { first = false; onFirstFrame(); }
+    if (visible && !document.hidden && !reduce) raf = requestAnimationFrame(frame);
+  }
+
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) kick(); });
+  io.observe(canvas);
+  const onVis = () => { if (!document.hidden) kick(); };
+  document.addEventListener("visibilitychange", onVis);
+  resize();
+  setCamera(0, 0);
+
+  return () => {
+    cancelAnimationFrame(raf);
+    io.disconnect(); ro.disconnect();
+    document.removeEventListener("visibilitychange", onVis);
+    host.removeEventListener("pointermove", onMove);
+    host.removeEventListener("pointerleave", onLeave);
+    host.removeEventListener("click", onClick);
+    gl.deleteTexture(motifTex); gl.deleteTexture(dataTex);
+    gl.deleteBuffer(buf); gl.deleteVertexArray(vao);
+    gl.deleteProgram(prog); gl.deleteShader(vs); gl.deleteShader(fs);
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+  };
+}

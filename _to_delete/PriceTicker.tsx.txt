@@ -1,0 +1,45 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+/**
+ * A price that counts up when it scrolls into view (and re-counts when `value` changes).
+ * The final value is always rendered for crawlers/no-JS; an invisible copy reserves the
+ * width so nothing shifts while digits roll.
+ */
+export default function PriceTicker({ value, locale, className }: { value: number; locale: string; className?: string }) {
+  const fmt = (n: number) =>
+    new Intl.NumberFormat(locale === "en" ? "en-IE" : "es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0, useGrouping: "always" } as Intl.NumberFormatOptions).format(n);
+  const [shown, setShown] = useState(value);
+  const ref = useRef<HTMLSpanElement>(null);
+  const from = useRef(0);
+  const seen = useRef(false);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setShown(value); return; }
+    let raf = 0;
+    const run = () => {
+      const start = performance.now(), a = from.current, dur = 1100;
+      const tick = (now: number) => {
+        const p = Math.min(1, (now - start) / dur);
+        const e = 1 - Math.pow(1 - p, 4);
+        setShown(Math.round(a + (value - a) * e));
+        if (p < 1) raf = requestAnimationFrame(tick); else from.current = value;
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    if (seen.current) { run(); return () => cancelAnimationFrame(raf); }
+    setShown(0);
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.current = true; io.disconnect(); run(); } }, { threshold: 0.4 });
+    if (ref.current) io.observe(ref.current);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }, [value]);
+
+  return (
+    <span ref={ref} className={`relative inline-grid t-num ${className ?? ""}`}>
+      <span aria-hidden='true' className='invisible col-start-1 row-start-1'>{fmt(value)}</span>
+      <span aria-hidden='true' className='col-start-1 row-start-1 text-right'>{fmt(shown)}</span>
+      <span className='sr-only'>{fmt(value)}</span>
+    </span>
+  );
+}

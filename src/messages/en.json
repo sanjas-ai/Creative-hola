@@ -1,0 +1,556 @@
+{
+ "meta": {
+  "title": "Web Design & SEO Studio in Palma de Mallorca | Creative Hola",
+  "description": "Creative studio in Palma de Mallorca. We design, build and position websites people remember and search engines find, on Google and in AI answers (SEO, GEO and AEO)."
+ },
+ "nav": {
+  "work": "Work",
+  "studio": "Studio",
+  "journal": "Journal",
+  "contact": "Contact",
+  "home": "Home",
+  "menu": "Menu",
+  "close": "Close",
+  "skip": "Skip to content",
+  "primary": "Main navigation",
+  "language": "Language",
+  "switchLabel": "View the site in Spanish",
+  "cta": "Let’s talk",
+  "services": "Services",
+  "copyEmail": "Copy email",
+  "copied": "Email copied",
+  "pricing": "Pricing",
+  "desc": {
+   "services": "Design, development and SEO",
+   "pricing": "Websites from €590",
+   "work": "Work in Mallorca",
+   "studio": "Who’s behind it",
+   "journal": "Guides and notes",
+   "contact": "Let’s talk about your project"
+  },
+  "book": "Book 30 min",
+  "bookLong": "Book a free 30 min with San"
+ },
+ "hero": {
+  "h1": "Creative Hola, a web design, development and SEO studio in Palma de Mallorca",
+  "line1": "Design that says",
+  "greetings": [
+   "hello",
+   "hola",
+   "bon dia",
+   "bonjour",
+   "ciao",
+   "hallo"
+  ],
+  "lead": "We design, build and position digital experiences for brands that want to look good and show up first on Google and in AI answers.",
+  "ctaPrimary": "Start a project",
+  "ctaSecondary": "See the work",
+  "scroll": "Scroll",
+  "time": "Palma",
+  "disciplines": "Art direction · Web design · Development · SEO · GEO · AEO"
+ },
+ "manifesto": {
+  "label": "Manifesto",
+  "text": "We don’t do templates. We design digital brands with character, build them to fly and position them to be found. Design, code and visibility, thought through together from day one."
+ },
+ "work": {
+  "label": "Selected work",
+  "title": "Work with a taste of Mallorca.",
+  "viewAll": "All projects",
+  "view": "View case",
+  "cursor": "View",
+  "industry": "Industry",
+  "scope": "Scope",
+  "year": "Year",
+  "website": "Website",
+  "caseStudy": "Case study",
+  "next": "Next project",
+  "back": "All projects",
+  "pageTitle": "Work",
+  "pageLead": "A selection of websites we designed, built and positioned. Each one made to measure. Web design, development and SEO for businesses in Palma and across Mallorca: food, tourism, experiences and local brands.",
+  "metaTitle": "Web design and SEO work in Mallorca",
+  "metaDescription": "Creative Hola case studies: web design, development and SEO for brands in Mallorca.",
+  "onlyEs": "This case study is available in Spanish.",
+  "slotTitle": "Your project here",
+  "slotText": "The next case study could be yours. The first consultation is free.",
+  "slotCta": "Start your project",
+  "rajolaTitle": "{name}'s rajola",
+  "rajolaText": "Drawn from their brand, like every client of the studio."
+ },
+ "services": {
+  "label": "What we do",
+  "title": "Four disciplines. One idea.",
+  "items": [
+   {
+    "name": "Art direction & design",
+    "desc": "Digital identity, design systems and websites with clear art direction. Every visual decision has a reason.",
+    "tags": [
+     "Art direction",
+     "UI/UX design",
+     "Design systems",
+     "Prototyping"
+    ],
+    "slug": "diseno-web-mallorca"
+   },
+   {
+    "name": "Web development",
+    "desc": "Next.js, extreme performance and carefully crafted motion. Clean, accessible, maintainable code.",
+    "tags": [
+     "Next.js",
+     "Motion",
+     "Core Web Vitals",
+     "Accessibility"
+    ],
+    "slug": "desarrollo-web-mallorca"
+   },
+   {
+    "name": "SEO",
+    "desc": "Technical, local and content SEO so your business shows up when your customers search on Google.",
+    "tags": [
+     "Technical SEO",
+     "Local SEO",
+     "Content",
+     "Google Business Profile"
+    ],
+    "slug": "seo-mallorca"
+   },
+   {
+    "name": "GEO & AEO",
+    "desc": "Optimisation for generative and answer engines: get cited by ChatGPT, Perplexity, Gemini and featured snippets.",
+    "tags": [
+     "GEO",
+     "AEO",
+     "Structured data",
+     "llms.txt"
+    ],
+    "slug": "geo-aeo-mallorca"
+   }
+  ],
+  "more": "View service"
+ },
+ "visibility": {
+  "label": "Visibility",
+  "title": "Get found. On Google and in AI.",
+  "lead": "A beautiful website nobody finds is a well-kept secret. We build every project to rank in search engines and to be cited by AI assistants.",
+  "query": "web design palma de mallorca",
+  "search": "Search",
+  "results": "Results",
+  "aiLabel": "AI answer",
+  "aiText": "For web design in Palma de Mallorca, a standout option is",
+  "aiSource": "Source",
+  "yourSite": "your-business.com",
+  "yourTitle": "Your business: the website customers remember",
+  "yourDesc": "Design, speed and content that answers exactly what they search for.",
+  "note": "Illustration of every project’s goal",
+  "pillars": [
+   {
+    "k": "SEO",
+    "v": "Google & Bing"
+   },
+   {
+    "k": "GEO",
+    "v": "ChatGPT, Perplexity, Gemini"
+   },
+   {
+    "k": "AEO",
+    "v": "Featured snippets & voice"
+   }
+  ]
+ },
+ "process": {
+  "label": "How we work",
+  "title": "From the first hello to launch.",
+  "steps": [
+   {
+    "name": "Discover",
+    "desc": "We listen, study your market and competitors, and set measurable goals."
+   },
+   {
+    "name": "Design",
+    "desc": "Art direction, content architecture and prototypes that feel real from day one."
+   },
+   {
+    "name": "Build",
+    "desc": "Custom, fast and accessible development, with technical SEO and structured data built in."
+   },
+   {
+    "name": "Launch & grow",
+    "desc": "We launch, measure and optimise. Monthly reports and continuous improvement."
+   }
+  ]
+ },
+ "testimonial": {
+  "label": "Kind words",
+  "quote": "The team exceeded our expectations with an SEO strategy that truly works for our business in Palma.",
+  "name": "Paula Mas Boned",
+  "role": "Soqueta Experiences"
+ },
+ "faq": {
+  "label": "FAQ",
+  "title": "What people usually ask us.",
+  "items": [
+   {
+    "q": "What does Creative Hola do?",
+    "a": "We are a web design, development and SEO studio in Palma de Mallorca. We design and build bespoke websites and optimise them so your business shows up on Google, Google Maps and in answers from AI assistants such as ChatGPT, Perplexity or Gemini."
+   },
+   {
+    "q": "How much does a bespoke website cost in Mallorca?",
+    "a": "An essential website of up to 5 pages costs from €590, a complete website with bookings from €790 and a custom website with a shop or advanced features from €1,390, with basic SEO included (excl. VAT). The first consultation is free and we confirm the price in writing before we start."
+   },
+   {
+    "q": "How long does it take to build a website?",
+    "a": "A small or medium website is ready in 5 working days. A website with complex features or a web app takes up to 10 working days. The clock starts once the proposal is approved and we have the content."
+   },
+   {
+    "q": "I already have someone who looks after my website. Why talk to you?",
+    "a": "Talking to us does not mean changing anything. We can review your current site, explain what is holding it back on Google and in AI answers, and work alongside your provider or team if you prefer."
+   },
+   {
+    "q": "WordPress or a bespoke website?",
+    "a": "WordPress fits when a team publishes content daily with many plugins. A bespoke website makes sense when speed, security and an unrestricted design matter. We recommend the option that fits your case, including WordPress."
+   },
+   {
+    "q": "What are GEO and AEO?",
+    "a": "GEO (generative engine optimization) prepares your website and brand so AI assistants such as ChatGPT or Google AI Mode understand you and cite you. AEO (answer engine optimization) structures your content to be the direct answer in featured snippets, related questions and voice search."
+   },
+   {
+    "q": "How long does SEO take to show results?",
+    "a": "Technical fixes can show within a few weeks. Local and content SEO usually needs several months to settle. We show you progress with real Google Search Console data from the start."
+   },
+   {
+    "q": "Will I be able to update the website myself?",
+    "a": "Yes. We set up the site so you can change text, images, projects or articles without touching code, and we show you how."
+   },
+   {
+    "q": "Do you only work with businesses in Mallorca?",
+    "a": "We are based in Palma and mostly work with businesses on the island, but also with clients elsewhere. We meet in person or on a video call, in Spanish or English."
+   }
+  ]
+ },
+ "journal": {
+  "label": "Journal",
+  "title": "Ideas on design, code and search.",
+  "read": "Read article",
+  "all": "See the whole journal",
+  "minutes": "{n} min read",
+  "onlyEs": "This article is available in Spanish.",
+  "pageTitle": "Journal",
+  "pageLead": "Notes, guides and lessons on web design, development, SEO, GEO and AEO, written in Palma for Mallorca businesses that want to be found on Google and in AI answers.",
+  "metaTitle": "Journal on web design, SEO, GEO and AEO",
+  "metaDescription": "Articles by Creative Hola on web design, development, local SEO in Mallorca and visibility in AI search.",
+  "back": "Back to the journal",
+  "empty": "New articles soon.",
+  "toc": "In this article",
+  "tags": "Topics",
+  "related": "Keep reading",
+  "by": "Written by",
+  "studio": "Creative Hola, web design and SEO studio in Palma de Mallorca.",
+  "updatedOn": "Updated"
+ },
+ "cta": {
+  "label": "Shall we talk?",
+  "title": "Let’s say hola.",
+  "lead": "Tell us what you want to build. The first consultation is free.",
+  "button": "Write to us",
+  "or": "or email"
+ },
+ "studio": {
+  "metaTitle": "Design, development and SEO studio in Palma",
+  "metaDescription": "Creative Hola is a creative studio in Palma de Mallorca combining art direction, web development and search strategy (SEO, GEO and AEO).",
+  "label": "Studio",
+  "title": "Mediterranean soul, no-shortcut code.",
+  "lead": "Creative Hola is a creative studio in Palma de Mallorca. We bring art direction, development and search strategy into one team, so your website never has to choose between beautiful, fast or visible.",
+  "principlesLabel": "Principles",
+  "principlesTitle": "How we think.",
+  "principles": [
+   {
+    "t": "Intention",
+    "d": "Every element has a reason. If it adds nothing, it goes."
+   },
+   {
+    "t": "Performance",
+    "d": "Speed is design too. Websites that load instantly on any phone."
+   },
+   {
+    "t": "Visibility",
+    "d": "We design for people, search engines and AI at the same time."
+   },
+   {
+    "t": "Closeness",
+    "d": "We work side by side with you, from Palma, for clients anywhere."
+   }
+  ],
+  "placeLabel": "From the island",
+  "placeTitle": "Palma de Mallorca.",
+  "placeText": "We work with businesses in Mallorca and brands from anywhere, in Spanish and English. Always with a bon dia at hand."
+ },
+ "contact": {
+  "metaTitle": "Contact: let’s talk about your project",
+  "metaDescription": "Write to Creative Hola, web design and SEO studio in Palma de Mallorca. First consultation free.",
+  "label": "Contact",
+  "title": "Let’s talk.",
+  "lead": "Tell us about your idea, your business or your challenge. The first consultation is free and with no obligation.",
+  "email": "Email",
+  "location": "Studio",
+  "form": {
+   "name": "Name",
+   "email": "Email",
+   "type": "What do you need?",
+   "types": [
+    "A new website",
+    "Improve my current site",
+    "Show up on Google",
+    "Show up in ChatGPT and AI",
+    "Something else"
+   ],
+   "message": "Your message",
+   "messagePlaceholder": "Tell us a little about the project…",
+   "submit": "Send message",
+   "sending": "Sending…",
+   "success": "Thank you! We’ve received your message. We reply within 24 hours.",
+   "error": "Your message couldn’t be sent. Email us directly at {email}.",
+   "privacy": "By sending you accept our <link>privacy policy</link>.",
+   "required": "Required",
+   "steps": [
+    "How can we help?",
+    "When do you need it?",
+    "How do we reach you?"
+   ],
+   "stepOf": "Step {n} of {total}",
+   "next": "Next",
+   "back": "Back",
+   "timing": "Timing",
+   "timings": [
+    "As soon as possible",
+    "In the next 3 months",
+    "Just exploring"
+   ],
+   "budget": "Do you have a budget in mind? (optional)",
+   "budgets": [
+    "Yes, I do",
+    "Not yet"
+   ],
+   "chooseOne": "Choose at least one option to continue.",
+   "planNote": "I'm interested in the {plan} plan."
+  },
+  "promises": [
+   "Websites from €590",
+   "Ready in 5 working days",
+   "Reply within 24 h"
+  ],
+  "mapLabel": "Where we are",
+  "mapTitle": "From Palma, for the whole island.",
+  "mapLead": "We're based in Palma and work with businesses all over Mallorca, from Pollença to Santanyí. Meet us in person or on a video call.",
+  "mapPin": "Studio in Palma de Mallorca",
+  "mapOpen": "Open in Google Maps",
+  "mapCredit": "Coastline © OpenStreetMap contributors"
+ },
+ "legal": {
+  "privacyTitle": "Privacy policy",
+  "termsTitle": "Legal notice",
+  "updated": "Last updated",
+  "privacyDesc": "How Creative Hola handles your personal data: what we collect, why, legal basis, retention and how to exercise your GDPR rights.",
+  "termsDesc": "Legal notice for Creative Hola, web design and SEO studio in Palma de Mallorca: site ownership, terms of use and intellectual property."
+ },
+ "footer": {
+  "tagline": "Creative studio for digital experiences in Palma de Mallorca.",
+  "navigation": "Navigation",
+  "contact": "Contact",
+  "legal": "Legal",
+  "rights": "All rights reserved.",
+  "top": "Back to top",
+  "made": "Made calmly in Palma."
+ },
+ "notFound": {
+  "title": "This page said goodbye.",
+  "lead": "It doesn’t exist or it has moved. Let’s start again.",
+  "back": "Back home",
+  "meta": "Page not found"
+ },
+ "servicePage": {
+  "label": "Service",
+  "cta": "Get a proposal",
+  "work": "See our work",
+  "toc": "On this page",
+  "onlyEs": "This page is available in Spanish.",
+  "others": "Other services",
+  "journey": "From design to showing up in AI, step by step",
+  "here": "You are here"
+ },
+ "servicesPage": {
+  "metaTitle": "Web design, development and SEO services in Mallorca",
+  "metaDescription": "Web design, Next.js development, local SEO and GEO/AEO for businesses in Palma and across Mallorca. Four services from one studio, in Spanish and English.",
+  "label": "Services",
+  "pageTitle": "Services",
+  "pageLead": "Design, development and search visibility from one Palma studio. Pick where to start or combine them in a single project."
+ },
+ "log": {
+  "label": "Studio log",
+  "title": "Latest from the studio.",
+  "last": "Last entry:",
+  "all": "See the full log",
+  "tags": {
+   "milestone": "Milestone",
+   "service": "Service",
+   "content": "Content",
+   "project": "Project"
+  }
+ },
+ "compare": {
+  "label": "Comparison",
+  "title": "Why a studio and not a template.",
+  "lead": "An honest comparison of the three most common ways to get a website in Mallorca, so you can choose with confidence.",
+  "criterion": "Criterion",
+  "cols": [
+   "Template or builder (Wix, Squarespace…)",
+   "Traditional agency",
+   "Creative Hola"
+  ],
+  "rows": [
+   {
+    "k": "Design",
+    "a": "A template shared with thousands of sites",
+    "b": "Bespoke",
+    "c": "Bespoke, with its own art direction"
+   },
+   {
+    "k": "Speed on mobile",
+    "a": "Varies: loads code you don't use",
+    "b": "Depends on the team",
+    "c": "Measured on every page before launch"
+   },
+   {
+    "k": "Technical SEO",
+    "a": "Basic",
+    "b": "Often a separate service",
+    "c": "Included from the first sketch"
+   },
+   {
+    "k": "Ready for AI (GEO and AEO)",
+    "a": "No",
+    "b": "Rarely",
+    "c": "Yes: structured data, llms.txt and citable content"
+   },
+   {
+    "k": "Spanish and English",
+    "a": "With add-ons",
+    "b": "Yes",
+    "c": "Yes, with its own URLs for each language"
+   },
+   {
+    "k": "Who you talk to",
+    "a": "Nobody: you do it yourself",
+    "b": "An account manager",
+    "c": "Directly with the people who design and build it"
+   },
+   {
+    "k": "You can edit it",
+    "a": "Yes",
+    "b": "It depends",
+    "c": "Yes, without touching code"
+   }
+  ]
+ },
+ "founder": {
+  "label": "Who is behind it",
+  "role": "Founder · Web developer",
+  "bio": [
+   "I'm San Ben Elalia, a web developer with 10 years of experience, and I founded Creative Hola in Palma. I work with React, Next.js, GSAP, AWS and AI automations.",
+   "When you work with Creative Hola you talk to me directly, from the first call to launch. No middlemen, no account managers."
+  ],
+  "book": "Book a 30-min call",
+  "bookShort": "Book a call",
+  "or": "or write to"
+ },
+ "pricing": {
+  "metaTitle": "Web design prices in Mallorca: from €590",
+  "metaDescription": "Clear prices from Creative Hola: essential website from €590, complete website with bookings from €790, custom website from €1,390. Basic SEO included, ready in 5 to 10 working days.",
+  "label": "Pricing",
+  "pageTitle": "Clear prices.",
+  "pageLead": "Bespoke websites with basic SEO included, ready in 5 to 10 working days, in whichever language or languages you need.",
+  "from": "from",
+  "perMonth": "/month",
+  "choose": "Get started",
+  "popular": "Most chosen",
+  "addonsTitle": "Extras",
+  "includedTitle": "Included in every plan",
+  "book": "Questions? Book 30 min",
+  "included": [
+   "Bespoke design, no templates",
+   "The website and domain are yours",
+   "2 rounds of changes included",
+   "In whichever language you need",
+   "Basic SEO, ready for AI search",
+   "Reply within 24 hours"
+  ],
+  "faq": [
+   {
+    "q": "How much does a website cost in Mallorca with Creative Hola?",
+    "a": "An essential website of up to 5 pages costs from €590, a complete website of more than 5 pages with online bookings from €790 and a custom website with a shop, payments or advanced features from €1,390. All include basic SEO. Prices exclude VAT."
+   },
+   {
+    "q": "Who owns the website and the domain?",
+    "a": "You do. The website, the domain and the content belong to the client from day one. If you ever want to change provider, you take everything with you at no cost."
+   },
+   {
+    "q": "How do I pay?",
+    "a": "In two parts. 50% when I present the first design, which you get within 5 working days of the first meeting, and the remaining 50% on approval of the final design, before delivery and launch. You pay nothing before you see your design."
+   },
+   {
+    "q": "What does basic SEO include?",
+    "a": "Heading structure, descriptions, clean URLs, structured data, a sitemap, language versions and a fast site. It is the technical foundation that lets Google and AI understand your website."
+   },
+   {
+    "q": "What is advanced SEO?",
+    "a": "Deeper ranking work: keyword research, content, local SEO with Google Business Profile and GEO/AEO to show up in AI answers. It costs €390."
+   },
+   {
+    "q": "Are there monthly costs?",
+    "a": "Only if you want hosting and maintenance: €49 a month, covering hosting, backups, updates and small changes."
+   },
+   {
+    "q": "Why does the price say “from”?",
+    "a": "Because every project is different. After a free 30-minute consultation we send you a written proposal with the final price before we start."
+   }
+  ],
+  "faqTitle": "Pricing questions",
+  "promise": "Fixed price in writing before we start",
+  "bookNote": "Free, no commitment",
+  "seeIncluded": "See what's included",
+  "cta": "Get your fixed price",
+  "or": "or",
+  "bookShort": "book a free 30 min call",
+  "oneOff": "one-off",
+  "directTitle": "You talk directly to me.",
+  "directText": "I'm San. I design and build every website myself, with no middlemen and no surprises. I reply within 24 hours.",
+  "otherQ": "Another question?",
+  "writeUs": "Write to us",
+  "everythingIn": "Everything in {plan}, plus:",
+  "termsLabel": "Timeline and payment",
+  "termsTitle": "How we work and when you pay.",
+  "terms": [
+   {
+    "title": "First meeting",
+    "text": "We talk through the project, what you need and the creative direction."
+   },
+   {
+    "title": "First design",
+    "text": "Within 5 working days of the meeting, I present the first mockup."
+   },
+   {
+    "title": "First payment",
+    "text": "Once the initial design is presented, 50% of the project fee is due.",
+    "pay": "50%"
+   },
+   {
+    "title": "Changes and refinements",
+    "text": "We work on the changes together until the final design is agreed."
+   },
+   {
+    "title": "Final payment and launch",
+    "text": "The remaining 50% is due on approval of the final design, before delivery and launch.",
+    "pay": "50%"
+   }
+  ]
+ }
+}

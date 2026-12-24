@@ -1,0 +1,15 @@
+import Tile from "../tiles/Tile";
+
+/** Circular stamp with text running around a rajola, slowly turning. */
+export default function SpinBadge({ text, motif = 4 }: { text: string; motif?: number }) {
+  const label = `${text} · ${text} · `;
+  return (
+    <span className='spin-badge' role='img' aria-label={text}>
+      <svg viewBox='0 0 120 120' aria-hidden='true' className='spin-badge-ring'>
+        <defs><path id='spin-path' d='M60 60 m-46 0 a46 46 0 1 1 92 0 a46 46 0 1 1 -92 0' /></defs>
+        <text><textPath href='#spin-path' textLength='289'>{label.toUpperCase()}</textPath></text>
+      </svg>
+      <Tile motif={motif} bg='var(--accent)' fg='var(--bg)' className='spin-badge-tile w-11' />
+    </span>
+  );
+}

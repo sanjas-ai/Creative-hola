@@ -1,0 +1,28 @@
+"use client";
+
+import { useRef } from "react";
+
+/** Subtle 3D tilt that follows the pointer (desktop, motion allowed). Pure transform, no layout. */
+export default function TiltCard({ children, className, style }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const ok = () => typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches;
+  return (
+    <div
+      ref={ref}
+      className={className}
+      style={style}
+      onPointerMove={(e) => {
+        if (!ok() || !ref.current) return;
+        const r = ref.current.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        ref.current.style.setProperty("--rx", `${(-y * 5).toFixed(2)}deg`);
+        ref.current.style.setProperty("--ry", `${(x * 6).toFixed(2)}deg`);
+        ref.current.style.setProperty("--mx", `${((x + 0.5) * 100).toFixed(1)}%`);
+        ref.current.style.setProperty("--my", `${((y + 0.5) * 100).toFixed(1)}%`);
+      }}
+      onPointerLeave={() => { ref.current?.style.setProperty("--rx", "0deg"); ref.current?.style.setProperty("--ry", "0deg"); }}
+    >
+      {children}
+    </div>
+  );
+}

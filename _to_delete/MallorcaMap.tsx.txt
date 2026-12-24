@@ -1,0 +1,119 @@
+"use client";
+import { useEffect, useRef } from "react";
+import { MAP, ISLAND, ROUTE, TOWNS } from "@/data/mallorca";
+
+type Props = { label: string; title: string; lead: string; pin: string; open: string; mapsUrl: string };
+
+const PALMA = TOWNS.find((t) => t.id === "palma")!;
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+
+/**
+ * Scroll-driven island map: the route draws itself across Mallorca,
+ * the camera follows the tile and lands on the studio in Palma.
+ * No map API, no GSAP: one rAF loop that only runs while the section is on screen.
+ */
+export default function MallorcaMap({ label, title, lead, pin, open, mapsUrl }: Props) {
+  const host = useRef<HTMLElement>(null);
+  const cam = useRef<SVGGElement>(null);
+  const route = useRef<SVGPathElement>(null);
+  const tile = useRef<SVGGElement>(null);
+
+  useEffect(() => {
+    const el = host.current, g = cam.current, path = route.current, mk = tile.current;
+    if (!el || !g || !path || !mk) return;
+    const len = path.getTotalLength();
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    path.style.strokeDasharray = `${len}`;
+    // where each town sits along the route (0–1), so labels light up as the line reaches them
+    const towns = [...el.querySelectorAll<SVGGElement>("[data-town]")];
+    const at = towns.map((t) => {
+      const x = +t.dataset.x!, y = +t.dataset.y!;
+      let best = 1, d = Infinity;
+      for (let i = 0; i <= 120; i++) {
+        const p = path.getPointAtLength((len * i) / 120);
+        const dd = (p.x - x) ** 2 + (p.y - y) ** 2;
+        if (dd < d) { d = dd; best = i / 120; }
+      }
+      return d < 400 ? best : -1;
+    });
+
+    const cx0 = MAP.W / 2, cy0 = MAP.H / 2;
+    let cur = { x: cx0, y: cy0, s: 1 }, first = true;
+    let raf = 0, live = false;
+
+    const frame = () => {
+      const r = el.getBoundingClientRect();
+      const span = r.height - innerHeight;
+      const p = reduce ? 1 : clamp(-r.top / (span || 1));
+      const draw = ease(clamp((p - 0.06) / 0.7));
+      const pt = path.getPointAtLength(len * draw);
+      path.style.strokeDashoffset = `${len * (1 - draw)}`;
+      mk.setAttribute("transform", `translate(${pt.x} ${pt.y})`);
+      // camera: whole island → follow the tile → settle on Palma
+      const land = ease(clamp((p - 0.72) / 0.26));
+      const follow = clamp(draw * 1.6) * (1 - land);
+      // resting frame: island to the right of the copy on wide screens, below it on tall ones
+      const wide = innerWidth / innerHeight > 1.1;
+      const bx = wide ? cx0 - 190 : cx0 + 10, by = wide ? cy0 : cy0 - 170, bs = wide ? 0.95 : 1.45;
+      const fx = bx + (pt.x - cx0) * follow * 0.5, fy = by + (pt.y - cy0) * follow * 0.5;
+      const tx = fx + (PALMA.x - fx) * land;
+      const ty = fy + (PALMA.y - fy) * land;
+      const ts = bs + 0.3 * follow + ((wide ? 2.6 : 3) - bs) * land;
+      const k = reduce || first ? 1 : 0.14;
+      first = false;
+      cur = { x: cur.x + (tx - cur.x) * k, y: cur.y + (ty - cur.y) * k, s: cur.s + (ts - cur.s) * k };
+      g.setAttribute("transform", `translate(${cx0} ${cy0}) scale(${cur.s}) translate(${-cur.x} ${-cur.y})`);
+      el.style.setProperty("--counter", `${1 / cur.s}`);
+      towns.forEach((t, i) => t.classList.toggle("is-on", at[i] >= 0 && draw >= at[i] - 0.01));
+      el.classList.toggle("is-landed", land > 0.85);
+      if (live && !reduce) raf = requestAnimationFrame(frame);
+    };
+
+    const io = new IntersectionObserver(([e]) => {
+      live = e.isIntersecting;
+      cancelAnimationFrame(raf);
+      if (live) raf = requestAnimationFrame(frame);
+    });
+    io.observe(el);
+    frame();
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }, []);
+
+  return (
+    <section ref={host} className='mmap theme-mar' aria-labelledby='mmap-title'>
+      <div className='mmap-stage'>
+        <svg viewBox={`0 0 ${MAP.W} ${MAP.H}`} preserveAspectRatio='xMidYMid meet' className='mmap-svg' role='img' aria-label={`${title} ${pin}`}>
+          <g ref={cam}>
+            <path d={ISLAND} className='mmap-island' />
+            <path d={ROUTE} className='mmap-route-ghost' />
+            <path ref={route} d={ROUTE} className='mmap-route' />
+            {TOWNS.map((t) => (
+              <g key={t.id} data-town='' data-x={t.x} data-y={t.y} className={t.id === "palma" ? "mmap-town is-palma" : "mmap-town"} transform={`translate(${t.x} ${t.y})`}>
+                <g className='mmap-counter'>
+                  <circle r='3.5' />
+                  <text x='9' y='4'>{t.name}</text>
+                </g>
+              </g>
+            ))}
+            <g ref={tile} className='mmap-tile'>
+              <g className='mmap-counter'><rect x='-7' y='-7' width='14' height='14' transform='rotate(45)' /></g>
+            </g>
+          </g>
+        </svg>
+
+        <div className='wrap mmap-copy'>
+          <p className='t-label flex items-center gap-2'><span aria-hidden='true' className='inline-block size-2 bg-accent' />{label}</p>
+          <h2 id='mmap-title' className='t-h2 mt-4 max-w-[13ch] text-hd'>{title}</h2>
+          <p className='t-lead mt-5 max-w-[34ch]'>{lead}</p>
+        </div>
+
+        <div className='mmap-card'>
+          <p className='font-display text-xl font-bold leading-tight'>Creative Hola</p>
+          <p className='t-label mt-1'>{pin}</p>
+          <a href={mapsUrl} target='_blank' rel='noopener noreferrer' className='link-u t-label mt-4 inline-block'>{open} ↗</a>
+        </div>
+      </div>
+    </section>
+  );
+}

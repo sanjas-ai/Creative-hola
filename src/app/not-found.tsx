@@ -1,16 +1,16 @@
-import { Metadata } from "next";
-import NotFound from "./components/not-found";
+// Fallback for requests outside any locale (rare). Localized 404 is in [locale]/not-found.tsx
+import "./globals.css";
+import { display, sans } from "./fonts";
 
-export const metadata: Metadata = {
-  title: "404 Page | Creative Hola",
-};
-
-const ErrorPage = () => {
+export default function GlobalNotFound() {
   return (
-    <>
-      <NotFound />
-    </>
+    <html lang='es' className={`${display.variable} ${sans.variable} theme-mares`}>
+      <body className='grid min-h-svh place-items-center p-8'>
+        <div className='text-center'>
+          <p className='t-display'>404</p>
+          <a href='/' className='btn mt-8'>Volver al inicio</a>
+        </div>
+      </body>
+    </html>
   );
-};
-
-export default ErrorPage;
+}
