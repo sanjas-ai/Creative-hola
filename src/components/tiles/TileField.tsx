@@ -1,3 +1,5 @@
+"use client";
+
 import Tile from "./Tile";
 import { buildTiles } from "./motifs";
 import { cn } from "@/lib/utils";

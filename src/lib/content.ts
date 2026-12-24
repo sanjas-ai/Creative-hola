@@ -14,9 +14,11 @@ export type Project = {
   title: string;
   description: string;
   industry: string;
+  facts: { label: string; value: string }[];
   scope: string[];
   year: string;
   website?: string;
+  screens?: string;
   cover: { src: string; width: number; height: number; alt: string; fit: "cover" | "contain" };
   accent: string;
   /** Section theme for the case-study page (mares | mar | persiana | teula | ink | cala) */
@@ -26,7 +28,6 @@ export type Project = {
   order: number;
   /** Language the content is written in (may differ from requested locale) */
   lang: string;
-  body: string;
 };
 
 export type TocItem = { id: string; text: string; level: 2 | 3 };
@@ -61,7 +62,7 @@ function listSlugs(dir: string) {
 }
 
 /** Reads `slug.<locale>.mdx` if it exists, otherwise the base (Spanish) file */
-function readEntry(dir: string, slug: string, locale: string) {
+const readEntry = cache((dir: string, slug: string, locale: string) => {
   const base = path.join(ROOT, "markdown", dir);
   const localized = path.join(base, `${slug}.${locale}.mdx`);
   const fallback = path.join(base, `${slug}.mdx`);
@@ -76,7 +77,7 @@ function readEntry(dir: string, slug: string, locale: string) {
   }
   if (!fs.existsSync(fallback)) return null;
   return { ...matter(fs.readFileSync(fallback, "utf8")), lang: "es" };
-}
+});
 
 /** Shift markdown headings so the body always starts at <h2> (the page owns <h1>). */
 function normalizeHeadings(md: string) {
@@ -138,7 +139,7 @@ const publicFileExists = (src?: string) => !!src && fs.existsSync(path.join(PUBL
 export const getProjectSlugs = () => listSlugs("projects");
 export const getPostSlugs = () => listSlugs("blogs");
 
-export const getProject = cache(async (slug: string, locale: string): Promise<Project | null> => {
+const projectSummary = cache((slug: string, locale: string): Project | null => {
   const entry = readEntry("projects", slug, locale);
   if (!entry) return null;
   const d = entry.data;
@@ -147,10 +148,12 @@ export const getProject = cache(async (slug: string, locale: string): Promise<Pr
     slug,
     title: d.title,
     description: stripHtml(d.description),
+    facts: ["languages", "platform", "locations", "occasions"].filter(label => d[label]).map(label => ({ label, value: String(d[label]) })),
     industry: d.industry ?? "",
     scope: d.ScopeOfWork ?? [],
     year: String(d.year ?? d["año"] ?? ""),
     website: d.website,
+    screens: d.screens,
     cover: {
       src: coverSrc,
       width: d.coverWidth ?? 1600,
@@ -163,12 +166,18 @@ export const getProject = cache(async (slug: string, locale: string): Promise<Pr
     glyph: Number.isInteger(d.glyph) ? d.glyph : 3,
     order: d.order ?? 99,
     lang: entry.lang,
-    body: await markdownToHtml(normalizeHeadings(entry.content)),
   };
 });
 
-export const getProjects = cache(async (locale: string) => {
-  const all = await Promise.all(getProjectSlugs().map((s) => getProject(s, locale)));
+export const getProject = cache(async (slug: string, locale: string) => {
+  const summary = projectSummary(slug, locale);
+  if (!summary) return null;
+  const entry = readEntry("projects", slug, locale)!;
+  return { ...summary, body: await markdownToHtml(normalizeHeadings(entry.content)) };
+});
+
+export const getProjects = cache((locale: string) => {
+  const all = getProjectSlugs().map((s) => projectSummary(s, locale));
   return (all.filter(Boolean) as Project[]).sort((a, b) => a.order - b.order);
 });
 
@@ -222,9 +231,16 @@ export const getService = cache(async (slug: string, locale: string): Promise<Se
   };
 });
 
-export const getServices = cache(async (locale: string) => {
-  const all = await Promise.all(getServiceSlugs().map((s) => getService(s, locale)));
-  return (all.filter(Boolean) as Service[]).sort((a, b) => a.order - b.order);
+// Navigation and discovery only need front matter, never rendered articles.
+export const getServices = cache((locale: string) => {
+  return getServiceSlugs().map(slug => {
+    const { data } = readEntry("services", slug, locale)!;
+    return {
+      slug, name: String(data.name ?? data.title), order: Number(data.order ?? 99),
+      glyph: Number(data.glyph ?? 3), project: String(data.project ?? ""), advisory: data.advisory === true,
+      description: stripHtml(data.detail ?? data.description ?? ""),
+    };
+  }).sort((a, b) => a.order - b.order);
 });
 
 export const getPosts = cache(async (locale: string) => {

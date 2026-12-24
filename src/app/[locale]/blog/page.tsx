@@ -3,7 +3,7 @@ import { getFormatter, getTranslations, setRequestLocale } from "next-intl/serve
 import { getPosts } from "@/lib/content";
 import { buildMetadata } from "@/lib/seo";
 import PageHero from "@/components/page/PageHero";
-import { PostList } from "@/components/home/Journal";
+import { PostList } from "@/components/blog/PostList";
 import TileField from "@/components/tiles/TileField";
 
 type Props = { params: Promise<{ locale: string }> };

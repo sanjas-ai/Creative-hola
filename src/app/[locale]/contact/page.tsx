@@ -1,6 +1,9 @@
+import { getProjects, getServices } from "@/lib/content";
+import { PLANS } from "@/data/pricing";
 import CopyEmail from "@/components/ui/CopyEmail";
 import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { buildMetadata } from "@/lib/seo";
 import { SITE } from "@/data/site";
 import PageHero from "@/components/page/PageHero";
@@ -23,13 +26,35 @@ export default async function ContactPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("contact");
+  const lang = locale === "de" || locale === "en" ? locale : "es";
+  const choices = [
+    ...PLANS.map(p => ({ key: "plan", id: p.id, name: p.name[lang], type: 0 })),
+    ...getProjects(locale).map(p => ({ key: "project", id: p.slug, name: p.title, type: 0 })),
+    ...getServices(locale).map(s => ({
+      key: "service", id: s.slug, name: s.name,
+      type: s.slug === "seo-mallorca" ? 2 : s.slug === "geo-aeo-mallorca" ? 3 : s.slug === "automatizacion" ? 4 : s.advisory ? 1 : 0,
+    })),
+  ];
+  const { contact } = await getMessages();
   const f = await getTranslations("founder");
 
   return (
     <>
       <PageHero label={t("label")} title={t("title")} lead={t("lead")} />
       <section data-booking='' className='wrap grid-12 gap-y-16 pb-[var(--section)]' aria-label={t("label")}>
-        <aside className='intro col-span-12 space-y-10 md:col-span-4' style={{ "--d": "0.45s" } as React.CSSProperties}>
+        <div className='intro col-span-12 md:col-span-7 md:col-start-6 md:row-start-1' style={{ "--d": "0.2s" } as React.CSSProperties}>
+          <ul className='mb-7 flex flex-wrap gap-2' aria-label={t("label")}>
+            {(t.raw("promises") as string[]).map((p) => (
+              <li key={p} className='t-label flex items-center gap-2 border border-line px-3 py-2'>
+                <span aria-hidden='true' className='inline-block size-2 bg-accent' />{p}
+              </li>
+            ))}
+          </ul>
+          <NextIntlClientProvider messages={{ contact }}>
+            <ContactForm choices={choices} />
+          </NextIntlClientProvider>
+        </div>
+        <aside className='intro col-span-12 space-y-10 md:col-span-4 md:col-start-1 md:row-start-1' style={{ "--d": "0.45s" } as React.CSSProperties}>
           <div>
             <p className='t-label text-muted'>{t("email")}</p>
             <CopyEmail className='mt-3 font-display text-[clamp(1.5rem,2.4vw,2.2rem)] font-bold leading-tight tracking-tight' />
@@ -51,16 +76,6 @@ export default async function ContactPage({ params }: Props) {
             <p className='t-label mt-3'><LocalTime /></p>
           </div>
         </aside>
-        <div className='intro col-span-12 md:col-span-7 md:col-start-6' style={{ "--d": "0.55s" } as React.CSSProperties}>
-          <ul className='mb-12 flex flex-wrap gap-2' aria-label={t("label")}>
-            {(t.raw("promises") as string[]).map((p) => (
-              <li key={p} className='t-label flex items-center gap-2 border border-line px-3 py-2'>
-                <span aria-hidden='true' className='inline-block size-2 bg-accent' />{p}
-              </li>
-            ))}
-          </ul>
-          <ContactForm />
-        </div>
       </section>
       <CartaMallorca label={t("mapLabel")} title={t("mapTitle")} lead={t("mapLead")} pin={t("mapPin")} open={t("mapOpen")} mapsUrl={SITE.mapsUrl} credit={t("mapCredit")} />
     </>

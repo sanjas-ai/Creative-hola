@@ -126,7 +126,7 @@ export default function CartaMallorca({ label, title, lead, pin, open, mapsUrl, 
                 <rect className='carta-pulse' x='-6' y='-6' width='12' height='12' />
                 <rect className='carta-sq' x='-5.5' y='-5.5' width='11' height='11' />
                 <text x='4' y='28' className='carta-palma'>Palma</text>
-                <text x='4' y='43' className='carta-studio-name'>Creative Hola</text>
+                <text x='4' y='43' className='carta-studio-name'>Turmeda</text>
               </g>
             </g>
 

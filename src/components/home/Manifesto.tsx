@@ -6,7 +6,7 @@ import TileField from "../tiles/TileField";
 export default async function Manifesto() {
   const t = await getTranslations("manifesto");
   return (
-    <section data-grow-target='' className='theme-mar pb-[var(--section)]' aria-labelledby='manifesto-label'>
+    <section className='theme-mar pb-[var(--section)]' aria-labelledby='manifesto-label'>
       <TileField seed={21} cols={24} colsMobile={12} />
       <div className='wrap grid-12 gap-y-8 pt-[var(--section)]'>
         <div className='col-span-12 md:col-span-3 md:pt-3'>

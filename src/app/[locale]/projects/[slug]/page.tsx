@@ -3,14 +3,15 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { getProject, getProjects, getProjectSlugs, hasTranslation } from "@/lib/content";
+import { getServices, getProject, getProjects, getProjectSlugs, hasTranslation } from "@/lib/content";
 import { absoluteUrl, buildMetadata, localePath } from "@/lib/seo";
 import { SITE } from "@/data/site";
+import ProjectScreens from "@/components/work/ProjectScreens";
 import ProjectCover from "@/components/ui/ProjectCover";
 import Breadcrumbs from "@/components/page/Breadcrumbs";
 import JsonLd from "@/components/ui/JsonLd";
 import Arrow from "@/components/ui/Arrow";
-import IntroWords from "@/components/ui/IntroWords";
+import Image from "next/image";
 import ClientRajola from "@/components/tiles/ClientRajola";
 import TileField from "@/components/tiles/TileField";
 import WarpEdge from "@/components/fx/WarpEdge";
@@ -20,7 +21,8 @@ type Props = { params: Promise<{ locale: string; slug: string }> };
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return routing.locales.flatMap((locale) => getProjectSlugs().map((slug) => ({ locale, slug })));
+  const slugs = getProjectSlugs();
+  return routing.locales.flatMap((locale) => slugs.map((slug) => ({ locale, slug })));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -48,7 +50,8 @@ export default async function ProjectPage({ params }: Props) {
   if (!project) notFound();
   const t = await getTranslations("work");
   const nav = await getTranslations("nav");
-  const all = await getProjects(locale);
+  const all = getProjects(locale);
+  const related = getServices(locale).find(s => s.project === slug);
   const next = all[(all.findIndex((p) => p.slug === slug) + 1) % all.length];
   const websiteHref = project.website ? (/^https?:\/\//.test(project.website) ? project.website : `https://${project.website}`) : undefined;
 
@@ -74,25 +77,49 @@ export default async function ProjectPage({ params }: Props) {
       <header className={`theme-${project.theme}`}>
         <div className='wrap pb-12 pt-[calc(var(--header-h)+clamp(2.5rem,7vw,5.5rem))] md:pb-16'>
           <Breadcrumbs locale={locale} items={[{ name: nav("home"), href: "/" }, { name: t("pageTitle"), href: "/projects" }, { name: project.title, href: `/projects/${slug}` }]} />
-          <div className='mt-10 flex items-center gap-4'>
-            <ClientRajola name={project.title} brand={project.accent} className='intro w-12 md:w-14' />
-            <p className='intro t-label' style={{ "--d": "0.05s" } as React.CSSProperties}>{t("caseStudy")} · {project.year}</p>
+          <div className="grid-12 my-10 items-center gap-y-8 md:my-14">
+            <div className="col-span-12 md:col-span-6">
+              <p className="intro t-label flex items-center gap-3">
+                <ClientRajola name={project.title} brand={project.accent} className="w-9" />
+                {t("caseStudy")} · {project.year}
+              </p>
+              <h1 className="intro mt-7 font-display text-[clamp(2rem,14vw,6rem)] leading-[0.94] font-bold tracking-[-0.055em] text-hd md:text-[min(6.7vw,7.3rem)]">
+                {project.title}
+              </h1>
+              <p className="intro t-lead mt-7 max-w-[36ch]">{project.description}</p>
+            </div>
+            <div className="col-span-12 md:col-span-6">
+              {slug === "infinito-pizzeria" ? (
+                <div className="relative grid aspect-[6/5] place-items-center overflow-hidden" style={{ backgroundColor: project.accent }}>
+                  <svg aria-hidden="true" viewBox="0 0 600 500" className="absolute inset-0 w-full text-hd">
+                    <path d="M300 250 C415 60 565 60 565 250 S415 440 300 250 S35 60 35 250 S185 440 300 250Z"
+                      fill="none" stroke="currentColor" strokeWidth="26" />
+                  </svg>
+                  <Image src={project.cover.src} alt={project.cover.alt} width={project.cover.width} height={project.cover.height}
+                    unoptimized priority className="relative h-auto w-[48%] max-w-[295px] drop-shadow-xl" />
+                  <div aria-hidden="true" className="absolute inset-x-[5%] bottom-[5%] flex justify-between text-xs font-bold tracking-widest text-black uppercase">
+                    <span>Palma Centre</span><span>Portixol</span>
+                  </div>
+                </div>
+              ) : (
+                <ProjectCover project={project} shape={slug === "soqueta" ? "arch" : "leaf"}
+                  ratio="aspect-[6/5] md:aspect-square" sizes="(min-width: 768px) 46vw, 94vw"
+                  priority reveal={false} lens={false} />
+              )}
+            </div>
           </div>
-          <h1 className='t-giant mt-6 text-hd'><IntroWords text={project.title} delay={0.08} step={0.08} /></h1>
-          <div className='grid-12 mt-12 gap-y-10 border-t border-line pt-8'>
-            <p className='intro t-lead col-span-12 max-w-[42ch] md:col-span-6' style={{ "--d": "0.3s" } as React.CSSProperties}>{project.description}</p>
-            <dl className='intro col-span-12 grid grid-cols-2 gap-x-6 gap-y-6 md:col-span-5 md:col-start-8' style={{ "--d": "0.4s" } as React.CSSProperties}>
-              <div><dt className='t-label text-muted'>{t("industry")}</dt><dd className='mt-1.5 font-display font-bold'>{project.industry}</dd></div>
-              <div><dt className='t-label text-muted'>{t("year")}</dt><dd className='t-num mt-1.5 font-display font-bold'>{project.year}</dd></div>
+          <dl className="grid grid-cols-2 gap-6 border-t border-line pt-7 pb-10 md:flex md:flex-wrap md:justify-between">
+              <div className="col-span-2"><dt className='t-label text-muted'>{t("industry")}</dt><dd className='mt-1.5 font-display font-bold'>{project.industry}</dd></div>
+              {project.facts.map(fact => (
+                <div key={fact.label}>
+                  <dt className="t-label text-muted">{t(fact.label)}</dt>
+                  <dd className="mt-1.5 font-display font-bold">{fact.value}</dd>
+                </div>
+              ))}
               <div className='col-span-2'><dt className='t-label text-muted'>{t("scope")}</dt>
                 <dd className='mt-2 flex flex-wrap gap-2'>{project.scope.map((s) => <span key={s} className='t-label border border-line px-2.5 py-1'>{s}</span>)}</dd>
               </div>
-            </dl>
-          </div>
-        </div>
-        <div className='wrap pb-[calc(var(--gutter)+clamp(28px,4.4vw,64px))]'>
-          <ProjectCover project={project} shape='corner' ratio='aspect-[4/3] md:aspect-[2/1]' sizes='100vw' priority reveal={false}
-            className='[--corner-x:32%] [--corner-y:43%] md:[--corner-x:24%] md:[--corner-y:48%]' />
+          </dl>
         </div>
       </header>
 
@@ -111,7 +138,7 @@ export default async function ProjectPage({ params }: Props) {
             </figure>
             {websiteHref && (
               <a href={websiteHref} target='_blank' rel='noopener noreferrer' className='btn mt-8'>
-                {websiteHref.replace(/^https?:\/\/(www\.)?/, "")} <Arrow direction='up-right' className='btn-arrow size-4' />
+                {t("website")} <Arrow direction='up-right' className='btn-arrow size-4' />
               </a>
             )}
           </div>
@@ -119,8 +146,22 @@ export default async function ProjectPage({ params }: Props) {
         <div className='col-span-12 md:col-span-8 lg:col-span-7 lg:col-start-5'>
           {project.lang !== locale && <p className='t-label mb-8 border-l-4 border-accent pl-4'>{t("onlyEs")}</p>}
           <div className='prose prose-case' lang={project.lang} dangerouslySetInnerHTML={{ __html: project.body }} />
+          <div className="mt-12 flex flex-wrap gap-x-8 gap-y-4 border-t border-line pt-8">
+            <Link href={`/contact?project=${slug}`} className="btn btn-solid">{t("similar")} <Arrow className="btn-arrow size-4" direction="up-right" /></Link>
+          {related && (
+            <Link href={`/services/${related.slug}`} className="studio-action">
+              {related.name} <Arrow direction="up-right" />
+            </Link>
+          )}
+          </div>
         </div>
       </section>
+
+      {project.screens && (
+        <div className={`theme-${project.theme} pt-12 md:pt-20`}>
+          <ProjectScreens prefix={project.screens} title={project.title} labels={t.raw("screens")} />
+        </div>
+      )}
 
       {next && next.slug !== slug && (
         <Link href={`/projects/${next.slug}`} className={`group theme-${next.theme} block`}>

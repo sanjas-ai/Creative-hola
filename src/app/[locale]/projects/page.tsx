@@ -18,7 +18,7 @@ export default async function ProjectsPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("work");
-  const projects = await getProjects(locale);
+  const projects = getProjects(locale);
 
   return (
     <>

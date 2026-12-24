@@ -18,17 +18,22 @@ export default function HeroTiles3D({ seed, cols, rows, children }: Props) {
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
-    const ok =
-      window.matchMedia("(pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: no-preference)").matches &&
-      !!document.createElement("canvas").getContext("webgl2");
-    setEnabled(ok);
+    const media = window.matchMedia("(pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: no-preference)");
+    const update = () => {
+      setLive(false);
+      setEnabled(media.matches && "WebGL2RenderingContext" in window);
+    };
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
   }, []);
 
   useEffect(() => {
     if (!enabled || !host.current || !canvas.current) return;
     let dispose: (() => void) | undefined;
     let cancelled = false;
-    const start = () =>
+    const start = () => {
+      if (cancelled || !canvas.current?.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" })) return;
       import("./tiles3d").then(({ createTileWall }) => {
         if (cancelled || !host.current || !canvas.current) return;
         try {
@@ -44,7 +49,8 @@ export default function HeroTiles3D({ seed, cols, rows, children }: Props) {
         } catch {
           setLive(false);
         }
-      });
+      }).catch(() => { if (!cancelled) setLive(false); });
+    };
     // wait until the CSS intro of the SVG wall has played, and the browser is idle
     const t = window.setTimeout(() => {
       if ("requestIdleCallback" in window) window.requestIdleCallback(start, { timeout: 2000 });

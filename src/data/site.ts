@@ -1,5 +1,5 @@
 export const SITE = {
-  name: "Creative Hola",
+  name: "Turmeda",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://www.creativehola.com").replace(/\/$/, ""),
   email: "hola@creativehola.com",
   // Inbox that receives the contact form (sent by /api/contact through Resend; override with CONTACT_TO)

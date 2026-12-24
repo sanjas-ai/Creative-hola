@@ -1,7 +1,7 @@
 {
  "meta": {
-  "title": "Webdesign- & SEO-Studio in Palma de Mallorca | Creative Hola",
-  "description": "Kreativstudio in Palma de Mallorca. Wir gestalten, entwickeln und positionieren Websites, an die man sich erinnert und die man findet: bei Google und in KI-Antworten (SEO, GEO und AEO)."
+  "title": "Webdesign- & SEO-Studio in Palma de Mallorca | Turmeda",
+  "description": "Unabhängiges Webdesign-Studio in Palma de Mallorca. Wir entwickeln mehrsprachige Websites für Hotels, Restaurants und lokale Unternehmen."
  },
  "nav": {
   "work": "Projekte",
@@ -32,30 +32,21 @@
   "bookLong": "30 Min. kostenlos mit San buchen"
  },
  "hero": {
-  "h1": "Creative Hola, Studio für Webdesign, Entwicklung und SEO in Palma de Mallorca",
-  "line1": "Design, das sagt",
-  "greetings": [
-   "hallo",
-   "hola",
-   "bon dia",
-   "hello",
-   "bonjour",
-   "ciao"
-  ],
-  "lead": "Wir gestalten, entwickeln und positionieren digitale Erlebnisse für Marken, die gut aussehen und bei Google und in KI-Antworten ganz oben stehen wollen.",
+  "h1": "Webdesign und SEO auf Mallorca",
+  "line1": "Webdesign",
+  "lead": "Einen Tisch reservieren, einen Kochkurs auswählen oder ein Angebot anfragen. Wir gestalten und entwickeln Websites, auf denen Ihre Kunden das in ihrer Sprache tun können.",
   "ctaPrimary": "Projekt starten",
   "ctaSecondary": "Projekte ansehen",
-  "scroll": "Scrollen",
-  "time": "Palma",
-  "disciplines": "Art Direction · Webdesign · Entwicklung · SEO · GEO · AEO"
+  "line2": "Entwicklung & SEO",
+  "studio": "Unabhängiges Digitalstudio"
  },
  "manifesto": {
-  "label": "Manifest",
-  "text": "Wir arbeiten nicht mit Vorlagen. Wir gestalten digitale Marken mit Charakter, bauen sie schnell und positionieren sie so, dass man sie findet. Design, Code und Sichtbarkeit, vom ersten Tag an zusammen gedacht."
+  "label": "Das Studio",
+  "text": "Ich bin San, Gründer von Turmeda. Vom ersten Gespräch bis zum Start Ihrer Website arbeiten Sie direkt mit mir an Design, Entwicklung und Suchstrategie."
  },
  "work": {
   "label": "Ausgewählte Projekte",
-  "title": "Projekte mit Mallorca-Geschmack.",
+  "title": "Drei Betriebe auf Mallorca.",
   "viewAll": "Alle Projekte",
   "view": "Projekt ansehen",
   "cursor": "Ansehen",
@@ -67,19 +58,29 @@
   "next": "Nächstes Projekt",
   "back": "Alle Projekte",
   "pageTitle": "Projekte",
-  "pageLead": "Eine Auswahl an Websites, die wir gestaltet, entwickelt und positioniert haben. Jede einzelne maßgeschneidert. Webdesign, Entwicklung und SEO für Unternehmen in Palma und auf ganz Mallorca: Gastronomie, Tourismus, Erlebnisse und lokale Marken.",
+  "pageLead": "Ein Kochkurs, zwei Pizzerien und ein mobiler Ofen. Drei Wege von der Suche zur Buchung oder Anfrage.",
   "metaTitle": "Webdesign- und SEO-Projekte auf Mallorca",
-  "metaDescription": "Fallstudien von Creative Hola: Webdesign, Entwicklung und SEO für Marken auf Mallorca.",
+  "metaDescription": "Fallstudien von Turmeda: Webdesign, Entwicklung und SEO für Marken auf Mallorca.",
   "onlyEs": "Diese Fallstudie ist auf Spanisch verfügbar.",
   "slotTitle": "Ihr Projekt hier",
   "slotText": "Die nächste Fallstudie könnte Ihre sein. Die erste Beratung ist kostenlos.",
   "slotCta": "Projekt starten",
   "rajolaTitle": "Die Rajola von {name}",
-  "rajolaText": "Aus ihrer Marke gezeichnet, wie für jeden Kunden des Studios."
+  "rajolaText": "Aus ihrer Marke gezeichnet, wie für jeden Kunden des Studios.",
+  "languages": "Website-Sprachen",
+  "locations": "Standorte in Palma",
+  "platform": "Plattform",
+  "screens": [
+   "Website-Ansichten",
+   "Desktop",
+   "Mobil"
+  ],
+  "similar": "Ein ähnliches Projekt besprechen",
+  "occasions": "Veranstaltungsarten"
  },
  "services": {
   "label": "Was wir tun",
-  "title": "Vier Disziplinen. Eine Idee.",
+  "title": "Vom ersten Klick zur Buchung.",
   "items": [
    {
     "name": "Art Direction & Design",
@@ -105,7 +106,7 @@
    },
    {
     "name": "SEO",
-    "desc": "Technisches, lokales und inhaltliches SEO, damit Ihr Unternehmen erscheint, wenn Ihre Kunden bei Google suchen.",
+    "desc": "Wir ordnen lokale Suchanfragen den passenden Seiten zu, von der Speisekarte bis zur Buchung.",
     "tags": [
      "Technisches SEO",
      "Lokales SEO",
@@ -116,7 +117,7 @@
    },
    {
     "name": "GEO & AEO",
-    "desc": "Optimierung für generative und Antwortmaschinen: Werden Sie von ChatGPT, Perplexity, Gemini und in Featured Snippets zitiert.",
+    "desc": "Wir strukturieren Preise, Standorte und Leistungen so, dass Suchmaschinen und KI-Assistenten Ihre Angaben einordnen können.",
     "tags": [
      "GEO",
      "AEO",
@@ -128,38 +129,9 @@
   ],
   "more": "Leistung ansehen"
  },
- "visibility": {
-  "label": "Sichtbarkeit",
-  "title": "Gefunden werden. Bei Google und in der KI.",
-  "lead": "Eine schöne Website, die niemand findet, ist ein gut gehütetes Geheimnis. Wir bauen jedes Projekt so, dass es in Suchmaschinen rankt und von KI-Assistenten zitiert wird.",
-  "query": "webdesign palma de mallorca",
-  "search": "Suchen",
-  "results": "Ergebnisse",
-  "aiLabel": "KI-Antwort",
-  "aiText": "Für Webdesign in Palma de Mallorca ist eine herausragende Option",
-  "aiSource": "Quelle",
-  "yourSite": "ihr-unternehmen.de",
-  "yourTitle": "Ihr Unternehmen: die Website, an die sich Kunden erinnern",
-  "yourDesc": "Design, Geschwindigkeit und Inhalte, die genau das beantworten, wonach gesucht wird.",
-  "note": "Illustration des Ziels jedes Projekts",
-  "pillars": [
-   {
-    "k": "SEO",
-    "v": "Google & Bing"
-   },
-   {
-    "k": "GEO",
-    "v": "ChatGPT, Perplexity, Gemini"
-   },
-   {
-    "k": "AEO",
-    "v": "Featured Snippets & Sprachsuche"
-   }
-  ]
- },
  "process": {
   "label": "So arbeiten wir",
-  "title": "Vom ersten Hallo bis zum Launch.",
+  "title": "Vom Briefing bis zum Start.",
   "steps": [
    {
     "name": "Verstehen",
@@ -175,7 +147,7 @@
    },
    {
     "name": "Launch & Wachstum",
-    "desc": "Wir gehen live, messen und optimieren. Monatliche Berichte und kontinuierliche Verbesserung."
+    "desc": "Vor dem Start testen wir Formulare und Buchungen. Gemeinsam legen wir fest, was wir messen und welche Betreuung Sie benötigen."
    }
   ]
  },
@@ -190,7 +162,7 @@
   "title": "Was man uns oft fragt.",
   "items": [
    {
-    "q": "Was macht Creative Hola?",
+    "q": "Was macht Turmeda?",
     "a": "Wir sind ein Studio für Webdesign, Entwicklung und SEO in Palma de Mallorca. Wir gestalten und entwickeln individuelle Websites und optimieren sie, damit Ihr Unternehmen bei Google, in Google Maps und in Antworten von KI-Assistenten wie ChatGPT, Perplexity oder Gemini erscheint."
    },
    {
@@ -237,29 +209,29 @@
   "pageTitle": "Journal",
   "pageLead": "Notizen, Ratgeber und Erfahrungen zu Webdesign, Entwicklung, SEO, GEO und AEO, geschrieben in Palma für Unternehmen auf Mallorca, die bei Google und in KI-Antworten gefunden werden wollen.",
   "metaTitle": "Journal zu Webdesign, SEO, GEO und AEO",
-  "metaDescription": "Artikel von Creative Hola über Webdesign, Entwicklung, lokales SEO auf Mallorca und Sichtbarkeit in der KI-Suche.",
+  "metaDescription": "Artikel von Turmeda über Webdesign, Entwicklung, lokales SEO auf Mallorca und Sichtbarkeit in der KI-Suche.",
   "back": "Zurück zum Journal",
   "empty": "Bald neue Artikel.",
   "toc": "In diesem Artikel",
   "tags": "Themen",
   "related": "Weiterlesen",
   "by": "Geschrieben von",
-  "studio": "Creative Hola, Studio für Webdesign und SEO in Palma de Mallorca.",
+  "studio": "Turmeda, Studio für Webdesign und SEO in Palma de Mallorca.",
   "updatedOn": "Aktualisiert"
  },
  "cta": {
   "label": "Sprechen wir?",
-  "title": "Sagen wir hola.",
-  "lead": "Erzählen Sie uns, was Sie vorhaben. Die erste Beratung ist kostenlos.",
+  "title": "Was möchten Sie verbessern?",
+  "lead": "Was bieten Sie an, wen möchten Sie erreichen und was soll sich ändern? In einem kostenlosen Gespräch von 30 Minuten klären wir den nächsten Schritt.",
   "button": "Schreiben Sie uns",
   "or": "oder per E-Mail"
  },
  "studio": {
   "metaTitle": "Studio für Design, Entwicklung und SEO in Palma",
-  "metaDescription": "Creative Hola ist ein Kreativstudio in Palma de Mallorca, das Art Direction, Webentwicklung und Suchstrategie (SEO, GEO und AEO) vereint.",
+  "metaDescription": "Turmeda ist ein Kreativstudio in Palma de Mallorca, das Art Direction, Webentwicklung und Suchstrategie (SEO, GEO und AEO) vereint.",
   "label": "Studio",
   "title": "Mediterrane Seele, Code ohne Abkürzungen.",
-  "lead": "Creative Hola ist ein Kreativstudio in Palma de Mallorca. Wir vereinen Art Direction, Entwicklung und Suchstrategie in einem Team, damit Ihre Website sich nie zwischen schön, schnell oder sichtbar entscheiden muss.",
+  "lead": "Turmeda ist ein Kreativstudio in Palma de Mallorca. Wir vereinen Art Direction, Entwicklung und Suchstrategie in einem Team, damit Ihre Website sich nie zwischen schön, schnell oder sichtbar entscheiden muss.",
   "principlesLabel": "Prinzipien",
   "principlesTitle": "Wie wir denken.",
   "principles": [
@@ -286,10 +258,10 @@
  },
  "contact": {
   "metaTitle": "Kontakt: Sprechen wir über Ihr Projekt",
-  "metaDescription": "Schreiben Sie Creative Hola, Studio für Webdesign und SEO in Palma de Mallorca. Erste Beratung kostenlos.",
+  "metaDescription": "Schreiben Sie Turmeda, Studio für Webdesign und SEO in Palma de Mallorca. Erste Beratung kostenlos.",
   "label": "Kontakt",
   "title": "Sprechen wir.",
-  "lead": "Erzählen Sie uns von Ihrer Idee, Ihrem Unternehmen oder Ihrer Herausforderung. Die erste Beratung ist kostenlos und unverbindlich.",
+  "lead": "Was sollen Ihre Kunden auf Ihrer Website tun können? Schreiben Sie San oder buchen Sie ein kostenloses Erstgespräch von 30 Minuten.",
   "email": "E-Mail",
   "location": "Studio",
   "form": {
@@ -301,16 +273,18 @@
     "Meine Website verbessern",
     "Bei Google erscheinen",
     "In ChatGPT und KI erscheinen",
+    "Aufgaben automatisieren",
     "Etwas anderes"
    ],
    "message": "Ihre Nachricht",
-   "messagePlaceholder": "Erzählen Sie uns kurz von Ihrem Projekt…",
-   "submit": "Nachricht senden",
+   "messagePlaceholder": "Zum Beispiel betreibe ich ein Restaurant in Palma und möchte direkte Reservierungen in zwei Sprachen annehmen.",
+   "submit": "Anfrage senden",
    "sending": "Wird gesendet…",
    "success": "Vielen Dank! Wir haben Ihre Nachricht erhalten und antworten innerhalb von 24 Stunden.",
    "error": "Ihre Nachricht konnte nicht gesendet werden. Schreiben Sie uns direkt an {email}.",
    "privacy": "Mit dem Absenden akzeptieren Sie unsere <link>Datenschutzerklärung</link>.",
-   "required": "Pflichtfeld",
+   "missing": "Bitte füllen Sie das Feld „{field}“ aus.",
+   "invalidEmail": "Geben Sie eine gültige E-Mail-Adresse ein.",
    "steps": [
     "Wie können wir helfen?",
     "Wann brauchen Sie es?",
@@ -331,11 +305,14 @@
     "Noch nicht"
    ],
    "chooseOne": "Wählen Sie mindestens eine Option, um fortzufahren.",
-   "planNote": "Ich interessiere mich für das Paket {plan}."
+   "planNote": "Ich interessiere mich für das Paket {plan}.",
+   "projectNote": "Ich interessiere mich für ein ähnliches Projekt wie {name}.",
+   "serviceNote": "Ich interessiere mich für die Leistung „{name}“.",
+   "review": "Ihr Projekt",
+   "edit": "Bearbeiten"
   },
   "promises": [
-   "Websites ab 590 €",
-   "Fertig in 5 Werktagen",
+   "Kostenloses Erstgespräch",
    "Antwort in unter 24 h"
   ],
   "mapLabel": "Wo wir sind",
@@ -349,8 +326,8 @@
   "privacyTitle": "Datenschutzerklärung",
   "termsTitle": "Impressum",
   "updated": "Zuletzt aktualisiert",
-  "privacyDesc": "Wie Creative Hola Ihre personenbezogenen Daten behandelt: was wir erheben, warum, Rechtsgrundlage, Speicherdauer und wie Sie Ihre Rechte nach DSGVO ausüben.",
-  "termsDesc": "Impressum von Creative Hola, Studio für Webdesign und SEO in Palma de Mallorca: Anbieter, Nutzungsbedingungen und Urheberrecht."
+  "privacyDesc": "Wie Turmeda Ihre personenbezogenen Daten behandelt: was wir erheben, warum, Rechtsgrundlage, Speicherdauer und wie Sie Ihre Rechte nach DSGVO ausüben.",
+  "termsDesc": "Impressum von Turmeda, Studio für Webdesign und SEO in Palma de Mallorca: Anbieter, Nutzungsbedingungen und Urheberrecht."
  },
  "footer": {
   "tagline": "Kreativstudio für digitale Erlebnisse in Palma de Mallorca.",
@@ -359,7 +336,8 @@
   "legal": "Rechtliches",
   "rights": "Alle Rechte vorbehalten.",
   "top": "Nach oben",
-  "made": "In Ruhe gemacht in Palma."
+  "made": "In Ruhe gemacht in Palma.",
+  "support": "Strategie und Betreuung"
  },
  "notFound": {
   "title": "Diese Seite hat sich verabschiedet.",
@@ -375,14 +353,20 @@
   "onlyEs": "Diese Seite ist auf Spanisch verfügbar.",
   "others": "Weitere Leistungen",
   "journey": "Vom Design bis zur Sichtbarkeit in der KI, Schritt für Schritt",
-  "here": "Sie sind hier"
+  "here": "Sie sind hier",
+  "industries": "Nach Branche",
+  "case": "Projekt ansehen"
  },
  "servicesPage": {
   "metaTitle": "Webdesign, Entwicklung und SEO auf Mallorca",
-  "metaDescription": "Webdesign, Next.js-Entwicklung, lokales SEO und GEO/AEO für Unternehmen in Palma und auf ganz Mallorca. Vier Leistungen aus einem Studio, auf Spanisch, Englisch und Deutsch.",
+  "metaDescription": "Design, Entwicklung, SEO, KI-Sichtbarkeit und Automatisierung auf Mallorca. Als Einzelprojekt oder mit monatlicher Betreuung.",
   "label": "Leistungen",
   "pageTitle": "Leistungen",
-  "pageLead": "Design, Entwicklung und Sichtbarkeit in der Suche aus einem Studio in Palma. Wählen Sie, womit Sie beginnen, oder kombinieren Sie alles in einem Projekt."
+  "pageLead": "Design, Entwicklung, SEO, KI-Sichtbarkeit und Automatisierung auf Mallorca. Als Einzelprojekt oder mit monatlicher Betreuung.",
+  "support": "Leistungen für bestehende Websites",
+  "terms": "Jedes Projekt wird separat kalkuliert. Die monatliche Optimierung ist optional und von der technischen Wartung getrennt.",
+  "quote": "Preis nach Aufwand",
+  "ask": "Angebot anfordern"
  },
  "log": {
   "label": "Studio-Logbuch",
@@ -404,7 +388,7 @@
   "cols": [
    "Vorlage oder Baukasten (Wix, Squarespace…)",
    "Klassische Agentur",
-   "Creative Hola"
+   "Turmeda"
   ],
   "rows": [
    {
@@ -455,8 +439,8 @@
   "label": "Wer dahintersteht",
   "role": "Gründer · Webentwickler",
   "bio": [
-   "Ich bin San Ben Elalia, Webentwickler mit 10 Jahren Erfahrung, und habe Creative Hola in Palma gegründet. Ich arbeite mit React, Next.js, GSAP, AWS und KI-Automatisierungen.",
-   "Wenn Sie mit Creative Hola arbeiten, sprechen Sie direkt mit mir, vom ersten Gespräch bis zum Launch. Ohne Zwischenstellen, ohne Account Manager."
+   "Ich bin San Ben Elalia, Webentwickler mit 10 Jahren Erfahrung, und habe Turmeda in Palma gegründet. Ich arbeite mit React, Next.js, GSAP, AWS und KI-Automatisierungen.",
+   "Wenn Sie mit Turmeda arbeiten, sprechen Sie direkt mit mir, vom ersten Gespräch bis zum Launch. Ohne Zwischenstellen, ohne Account Manager."
   ],
   "book": "30-Min.-Gespräch buchen",
   "bookShort": "Gespräch buchen",
@@ -464,7 +448,7 @@
  },
  "pricing": {
   "metaTitle": "Preise für Webdesign auf Mallorca: ab 590 €",
-  "metaDescription": "Klare Preise von Creative Hola: Website Essenziell ab 590 €, komplette Website mit Buchungen ab 790 €, maßgeschneiderte Website ab 1.390 €. SEO-Grundlagen inklusive, fertig in 5 bis 10 Werktagen.",
+  "metaDescription": "Klare Preise von Turmeda: Website Essenziell ab 590 €, komplette Website mit Buchungen ab 790 €, maßgeschneiderte Website ab 1.390 €. SEO-Grundlagen inklusive, fertig in 5 bis 10 Werktagen.",
   "label": "Preise",
   "pageTitle": "Klare Preise.",
   "pageLead": "Individuelle Websites mit SEO-Grundlagen, fertig in 5 bis 10 Werktagen, in der Sprache oder den Sprachen, die Sie brauchen.",
@@ -485,7 +469,7 @@
   ],
   "faq": [
    {
-    "q": "Was kostet eine Website auf Mallorca bei Creative Hola?",
+    "q": "Was kostet eine Website auf Mallorca bei Turmeda?",
     "a": "Eine Website Essenziell mit bis zu 5 Seiten kostet ab 590 €, eine komplette Website mit mehr als 5 Seiten und Online-Buchungen ab 790 € und eine maßgeschneiderte Website mit Shop, Zahlungen oder erweiterten Funktionen ab 1.390 €. Alle enthalten SEO-Grundlagen. Preise zzgl. MwSt."
    },
    {
@@ -552,5 +536,15 @@
     "pay": "50 %"
    }
   ]
+ },
+ "offers": {
+  "title": "Was soll Ihre Website leisten?",
+  "essential": "Meine erste Website starten",
+  "web": "Online-Buchungen annehmen",
+  "custom": "Online verkaufen oder Systeme verbinden",
+  "start": "Ab",
+  "compare": "Alle Pakete vergleichen",
+  "extras": "Optionale Leistungen",
+  "month": "pro Monat"
  }
 }

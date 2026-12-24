@@ -40,7 +40,7 @@ export default async function Services(_: { index?: string }) {
                   <Tile motif={GLYPHS[i % GLYPHS.length]} bg='var(--hd)' fg='var(--bg)' className='w-14 md:w-20' />
                 </div>
                 <div className='col-span-12 flex flex-col md:col-span-8'>
-                  <h3 className='t-h2 max-w-[14ch] text-hd'>
+                  <h3 className='t-h2 text-hd'>
                     <Link href={`/services/${item.slug}`} className='link-u'>{item.name}</Link>
                   </h3>
                   <p className='mt-6 max-w-[46ch] text-[1.0625rem]'>{item.desc}</p>

@@ -3,26 +3,14 @@
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
-/*
- * "CREATIVE HOLA" ⇄ "CH■"
- *
- * One rAF loop, transforms + opacity only (no layout per frame):
- *  · Fold: the letters between C/H and after H scale to 0 from their left edge,
- *    right to left, power3.inOut, 35 ms apart. Everything after a folding letter
- *    slides left by exactly the width it gives up.
- *  · Square: the terracotta full stop rides the word's right edge on a critically
- *    damped spring, so it trails the fold with weight instead of being glued to it.
- *    It stretches along its velocity and settles as it lands after the H — the
- *    favicon mark. Unfolding, it rides back out to the end of HOLA and fades.
- *  · Interruptible: any state change reverses from the current frame.
- */
-const TEXT = "CREATIVE HOLA".split("");
-const KEEP = new Set([0, 9]); // C and H stay
+// The full name folds to the same T and terracotta square as the favicon.
+const TEXT = "TURMEDA".split("");
+const KEEP = new Set([0]);
 const FOLD = TEXT.map((_, i) => i).filter((i) => !KEEP.has(i));
 const DUR = 0.55; // s per letter
 const STAGGER = 0.035; // s between letters
 const TOTAL = DUR + STAGGER * (FOLD.length - 1);
-const OMEGA = 26; // spring stiffness (rad/s); ζ = 1 → no overshoot into the H
+const OMEGA = 26; // spring stiffness (rad/s); ζ = 1 → no overshoot into the T
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2); // power3.inOut
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };

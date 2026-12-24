@@ -22,19 +22,21 @@ export default function MotionProvider() {
   useEffect(() => {
     const root = document.documentElement;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    root.classList.remove("motion-ready");
     let cancelled = false;
     // Safety net: if the engine never boots, show all content
     const fallback = window.setTimeout(() => {
       if (!root.classList.contains("motion-ready")) root.classList.add("motion-off");
     }, 6000);
     let cleanup: (() => void) | undefined;
-    let stopScroll: (() => void) | undefined;
+
 
     idle(async () => {
+      if (cancelled) return;
       const engine = await loadEngine().catch(() => null);
       if (!engine) { root.classList.add("motion-off"); return; }
       if (cancelled) return;
-      stopScroll = engine.startSmoothScroll();
+      engine.startSmoothScroll();
       const run = () => { if (!cancelled) cleanup = engine.animatePage(); };
       if (document.fonts?.status === "loaded") run();
       else document.fonts.ready.then(run);
@@ -44,7 +46,6 @@ export default function MotionProvider() {
       cancelled = true;
       window.clearTimeout(fallback);
       cleanup?.();
-      void stopScroll; // smooth scroll lives for the whole session
     };
   }, [pathname]);
 

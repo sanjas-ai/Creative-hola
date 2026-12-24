@@ -45,7 +45,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const meta = await getTranslations("meta");
   // Only ship the strings client components need
   const all = await getMessages();
-  const clientMessages = { nav: all.nav, contact: all.contact, founder: all.founder };
+  const clientMessages = { nav: all.nav, founder: all.founder };
 
   const org = {
     "@context": "https://schema.org",

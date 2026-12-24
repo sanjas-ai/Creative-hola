@@ -39,25 +39,29 @@ export default function ProjectIndex({ items, viewLabel, slot }: { items: IndexI
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  // Smoothly follow the pointer (lerp in rAF, transform only)
+  // Only animate while a visible preview is catching up to the pointer.
   useEffect(() => {
-    if (!fine) return;
+    if (!fine || active === null) return;
     let raf = 0;
-    const onMove = (e: PointerEvent) => { pos.current.tx = e.clientX; pos.current.ty = e.clientY; };
+    const onMove = (e: PointerEvent) => {
+      pos.current.tx = e.clientX;
+      pos.current.ty = e.clientY;
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
     const loop = () => {
       const p = pos.current;
       p.x += (p.tx - p.x) * 0.14;
       p.y += (p.ty - p.y) * 0.14;
       if (preview.current) preview.current.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) translate(-50%, -50%)`;
-      raf = requestAnimationFrame(loop);
+      raf = Math.hypot(p.tx - p.x, p.ty - p.y) > 0.25 ? requestAnimationFrame(loop) : 0;
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     raf = requestAnimationFrame(loop);
     return () => { window.removeEventListener("pointermove", onMove); cancelAnimationFrame(raf); };
-  }, [fine]);
+  }, [fine, active]);
 
   return (
-    <div className='relative' onPointerLeave={() => setActive(null)}>
+    <div className='relative'>
       <ul className='border-b border-line'>
         {items.map((p, i) => {
           const c = THEME_COLORS[p.theme] ?? THEME_COLORS.mares;
@@ -65,25 +69,32 @@ export default function ProjectIndex({ items, viewLabel, slot }: { items: IndexI
             <li key={p.slug} className='border-t border-line'>
               <Link
                 href={`/projects/${p.slug}`}
-                onPointerEnter={() => setActive(i)}
-                onFocus={() => setActive(i)}
+                onPointerEnter={(event) => {
+                  if (!fine) return;
+                  const p = pos.current;
+                  p.tx = event.clientX;
+                  p.ty = event.clientY;
+                  if (active === null) { p.x = p.tx; p.y = p.ty; }
+                  setActive(i);
+                }}
+                onPointerLeave={() => setActive(null)}
                 onBlur={() => setActive(null)}
                 className='group relative isolate block overflow-hidden [--tile-bg:var(--hd)] [--tile-fg:var(--bg)] hover:[--tile-bg:var(--row-hd)] hover:[--tile-fg:var(--row-bg)] focus-visible:[--tile-bg:var(--row-hd)] focus-visible:[--tile-fg:var(--row-bg)]'
                 style={{ "--row-bg": c.bg, "--row-hd": c.hd, "--row-fg": c.fg } as React.CSSProperties}
               >
                 {/* Colour flood */}
                 <span aria-hidden='true' className='absolute inset-0 -z-10 origin-bottom scale-y-0 bg-[var(--row-bg)] transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-y-100 group-focus-visible:scale-y-100' />
-                <div className='wrap grid-12 items-center gap-y-5 py-8 transition-colors duration-300 group-hover:text-[var(--row-fg)] group-focus-visible:text-[var(--row-fg)] md:py-12'>
-                  <div className='col-span-3 flex items-center gap-4 md:col-span-2'>
-                    <Tile motif={p.glyph} bg='var(--tile-bg)' fg='var(--tile-fg)' className='w-12 md:w-16 transition-colors' />
+                <div className='wrap grid-12 items-center gap-y-4 py-8 transition-colors duration-300 group-hover:text-[var(--row-fg)] group-focus-visible:text-[var(--row-fg)] md:py-12'>
+                  <div className='col-span-12 flex items-center gap-3 md:col-span-2'>
+                    <Tile motif={p.glyph} bg='var(--tile-bg)' fg='var(--tile-fg)' className='w-8 md:w-14 transition-colors' />
                     <span className='t-num font-display text-lg font-bold'>{String(i + 1).padStart(2, "0")}</span>
                   </div>
-                  <h2 className='t-display col-span-9 text-[clamp(2.5rem,7vw,7.5rem)] transition-[transform,color] duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-3 group-hover:text-[var(--row-hd)] group-focus-visible:text-[var(--row-hd)] md:col-span-7'>
+                  <h2 className='col-span-12 min-w-0 text-[clamp(1.9rem,8.5vw,4rem)] font-medium leading-none tracking-[-0.055em] md:text-[clamp(2.5rem,5.7vw,7rem)] transition-[transform,color] duration-500 ease-[var(--ease-out-expo)] md:group-hover:translate-x-2 group-hover:text-[var(--row-hd)] group-focus-visible:text-[var(--row-hd)] md:col-span-7'>
                     {p.title}
                   </h2>
-                  <div className='col-span-12 flex items-end justify-between gap-6 md:col-span-3 md:flex-col md:items-end'>
-                    <p className='t-label md:text-right'>{p.industry}<br className='hidden md:block' /><span className='md:hidden'> · </span>{p.year}</p>
-                    <span className='t-label flex items-center gap-2 font-semibold'>{viewLabel} <Arrow className='size-3.5 transition-transform duration-500 group-hover:translate-x-1' /></span>
+                  <div className='col-span-12 flex flex-wrap items-end justify-between gap-4 md:col-span-3 md:flex-col md:items-end'>
+                    <p className='t-label md:text-right'>{p.industry}<br />{p.year}</p>
+                    <span className='t-label flex shrink-0 items-center gap-2 whitespace-nowrap font-semibold'>{viewLabel} <Arrow className='size-3.5 transition-transform duration-500 group-hover:translate-x-1' /></span>
                   </div>
                   {/* Inline cover on touch / small screens */}
                   {/* CSS decides (not JS) so server and client render the same layout: zero CLS */}
@@ -101,15 +112,15 @@ export default function ProjectIndex({ items, viewLabel, slot }: { items: IndexI
         {slot && (
           <li className='border-t border-line'>
             <Link href='/contact' className='group block'>
-              <div className='wrap grid-12 items-center gap-y-5 py-8 md:py-12'>
-                <div className='col-span-3 flex items-center gap-4 md:col-span-2'>
-                  <span aria-hidden='true' className='slot-tile w-12 md:w-16' />
+              <div className='wrap grid-12 items-center gap-y-4 py-8 md:py-12'>
+                <div className='col-span-12 flex items-center gap-3 md:col-span-2'>
+                  <span aria-hidden='true' className='slot-tile w-8 md:w-14' />
                   <span className='t-num font-display text-lg font-bold text-muted'>{String(items.length + 1).padStart(2, "0")}</span>
                 </div>
-                <p className='t-display col-span-9 text-[clamp(2.5rem,7vw,7.5rem)] text-muted transition-[transform,color] duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-3 group-hover:text-hd md:col-span-7'>
+                <p className='col-span-12 min-w-0 text-[clamp(1.9rem,8.5vw,4rem)] font-medium leading-none tracking-[-0.055em] md:text-[clamp(2.5rem,5.7vw,7rem)] text-muted transition-[transform,color] duration-500 ease-[var(--ease-out-expo)] md:group-hover:translate-x-2 group-hover:text-hd md:col-span-7'>
                   {slot.title}
                 </p>
-                <div className='col-span-12 flex items-end justify-between gap-6 md:col-span-3 md:flex-col md:items-end'>
+                <div className='col-span-12 flex flex-wrap items-end justify-between gap-4 md:col-span-3 md:flex-col md:items-end'>
                   <p className='t-label max-w-[28ch] md:text-right'>{slot.text}</p>
                   <span className='t-label flex items-center gap-2 font-semibold'>{slot.cta} <Arrow className='size-3.5 transition-transform duration-500 group-hover:translate-x-1' /></span>
                 </div>

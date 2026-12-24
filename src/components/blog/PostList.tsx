@@ -1,32 +1,6 @@
-import { getFormatter, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Post } from "@/lib/content";
-import Label from "../ui/Label";
 import Arrow from "../ui/Arrow";
-import SplitTarget from "@/components/ui/SplitTarget";
-
-export default async function Journal({ posts }: { posts: Post[] }) {
-  const t = await getTranslations("journal");
-  const format = await getFormatter();
-  if (!posts.length) return null;
-
-  return (
-    <section className='section-y wrap border-t border-line' aria-labelledby='journal-title'>
-      <div className='grid-12 items-start gap-y-6'>
-        <div className='col-span-12 md:col-span-3 md:pt-3'><Label>{t("label")}</Label></div>
-        <SplitTarget as='h2' id='journal-title' className='t-h2 col-span-12 md:col-span-6' data-split='' text={t("title")} />
-        <div className='col-span-12 md:col-span-3 md:self-end md:justify-self-end'>
-          <Link href='/blog' className='link-u t-label font-semibold'>{t("all")}</Link>
-        </div>
-      </div>
-      <PostList
-        posts={posts}
-        minutesLabel={(n) => t("minutes", { n })}
-        formatDate={(d) => format.dateTime(new Date(d), { year: "numeric", month: "short", day: "numeric" })}
-      />
-    </section>
-  );
-}
 
 export function PostList({
   posts,

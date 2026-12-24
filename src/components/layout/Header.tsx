@@ -63,7 +63,7 @@ export default function Header() {
 
   const [intro, setIntro] = useState(true);
 
-  // "Ch" → "Creative Hola" once, shortly after load
+  // "T" → "Turmeda" once, shortly after load
   useEffect(() => {
     const t = window.setTimeout(() => setIntro(false), 650);
     return () => window.clearTimeout(t);
@@ -97,6 +97,13 @@ export default function Header() {
   }, []);
 
   const close = useCallback(() => setOpen(false), []);
+  useEffect(() => {
+    const desktop = matchMedia("(min-width: 64rem)");
+    const onChange = () => { if (desktop.matches) close(); };
+    desktop.addEventListener("change", onChange);
+    return () => desktop.removeEventListener("change", onChange);
+  }, [close]);
+
   const toggle = () => {
     try { navigator.vibrate?.(8); } catch { /* not supported */ }
     if (!open) setRows(wipeRows());
@@ -115,18 +122,18 @@ export default function Header() {
       const tl = gsap.timeline({ defaults: { overwrite: "auto" } });
       tl.fromTo(grain, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.out" }, 0.15)
         .fromTo(tiles, { scale: 0, rotate: -45 }, { scale: 1.01, rotate: 0, duration: 0.5, ease: "power3.out", stagger: { grid: [rows, WIPE_COLS], from: [1, 0], amount: 0.3 } }, 0)
-        .fromTo(veil, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.inOut" }, 0.42)
-        .fromTo(links, { y: 0, yPercent: 110, opacity: 0 }, { y: 0, yPercent: 0, opacity: 1, duration: 0.8, ease: "expo.out", stagger: 0.05 }, 0.55)
-        .fromTo(foot, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.8);
+        .fromTo(veil, { opacity: 0 }, { opacity: 1, duration: 0.32, ease: "power2.inOut" }, 0.27)
+        .fromTo(links, { y: 0, yPercent: 110, opacity: 0 }, { y: 0, yPercent: 0, opacity: 1, duration: 0.55, ease: "expo.out", stagger: 0.035 }, 0.32)
+        .fromTo(foot, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 0.52);
       return () => { tl.kill(); };
     }
     // Close mirrors the entrance: links drop, the ink lifts off the rajolas, the tiles fold back into the burger
     if (prefersReducedMotion()) { setMounted(false); return; }
     const tl = gsap.timeline({ onComplete: () => setMounted(false) });
-    tl.to([links, foot], { opacity: 0, yPercent: 30, duration: 0.3, ease: "power2.in", stagger: 0.025 })
+    tl.to([links, foot], { opacity: 0, yPercent: 30, duration: 0.18, ease: "power2.in", stagger: 0.012 })
       .to(veil, { opacity: 0, duration: 0.35, ease: "power2.inOut" }, 0.15)
-      .to(grain, { opacity: 0, duration: 0.35, ease: "power1.in" }, 0.45)
-      .to(tiles, { scale: 0, rotate: 45, duration: 0.45, ease: "power3.in", stagger: { grid: [rows, WIPE_COLS], from: [0, 1], amount: 0.3 } }, 0.3);
+      .to(grain, { opacity: 0, duration: 0.25, ease: "power1.in" }, 0.25)
+      .to(tiles, { scale: 0, rotate: 45, duration: 0.28, ease: "power3.in", stagger: { grid: [rows, WIPE_COLS], from: [0, 1], amount: 0.16 } }, 0.18);
     return () => { tl.kill(); };
   }, [open, mounted, rows]);
   useEffect(() => { close(); }, [pathname, close]);
@@ -170,25 +177,25 @@ export default function Header() {
           !open && (scrolled ? "border-line" : "border-transparent")
         )}
       >
-        <div className='wrap grid h-[var(--header-h)] grid-cols-[auto_1fr] items-center gap-6 lg:grid-cols-[1fr_auto_1fr]'>
-          <Link href='/' aria-label={`Creative Hola, ${t("home")}`} className='wm-link justify-self-start whitespace-nowrap py-2'>
+        <div className='wrap grid h-[var(--header-h)] grid-cols-[auto_1fr] items-center gap-6 xl:grid-cols-[1fr_1fr_auto]'>
+          <Link href='/' aria-label={`Turmeda, ${t("home")}`} className='wm-link justify-self-start whitespace-nowrap py-2'>
             <Wordmark compact={!open && (intro || compact)} />
           </Link>
 
-          <p className='t-label t-num hidden items-center gap-2 whitespace-nowrap lg:flex'>
+          <p className='t-label t-num hidden items-center gap-2 whitespace-nowrap xl:flex'>
             <span aria-hidden='true' className='inline-block size-2 bg-terracota' />
             Palma de Mallorca <LocalTime withZone={false} />
           </p>
 
           <div className='flex items-center justify-self-end gap-4 lg:gap-6'>
-            <nav aria-label={t("primary")} className='hidden md:block'>
-              <ul className='nav-desk t-label relative flex items-center gap-6 whitespace-nowrap lg:gap-8'>
+            <nav aria-label={t("primary")} className='hidden lg:block'>
+              <ul className='nav-desk t-label relative flex items-center gap-6 whitespace-nowrap xl:gap-8'>
                 {LINKS.map((l) => (
                   <li key={l.href}>
                     <Link
                       href={l.href}
                       aria-current={isActive(l.href) ? "page" : undefined}
-                      className='nav-link block py-2'
+                      className='nav-link relative flex min-h-11 items-center'
                     >
                       <Roll text={t(l.key)} />
                     </Link>
@@ -196,11 +203,11 @@ export default function Header() {
                 ))}
               </ul>
             </nav>
-            <LocaleSwitch className='hidden md:flex' />
+            <LocaleSwitch className='hidden border-l border-line pl-5 lg:flex' />
             <button
               ref={toggleRef}
               type='button'
-              className='-mr-2 grid h-11 w-12 place-items-center md:hidden'
+              className='-mr-2 grid h-11 w-12 place-items-center lg:hidden'
               aria-expanded={open}
               aria-controls={menuId}
               aria-label={open ? t("close") : t("menu")}
@@ -219,7 +226,7 @@ export default function Header() {
       {/* Mobile menu — sibling of <header> so `fixed` is relative to the viewport.
           Opens with a wave of rajolas from the burger; the links rise once the tiles have settled into ink. */}
       {(open || mounted) && (
-        <div id={menuId} ref={panelRef} data-state={open ? "open" : "closed"} className='mmenu theme-ink fixed inset-0 z-40 flex h-[100dvh] flex-col pt-[var(--header-h)] md:hidden'>
+        <div id={menuId} inert={!open} ref={panelRef} data-state={open ? "open" : "closed"} className='mmenu theme-ink fixed inset-0 z-40 flex h-[100dvh] flex-col pt-[var(--header-h)] lg:hidden'>
           <div aria-hidden='true' className='mmenu-wipe' style={{ "--cols": WIPE_COLS, "--rows": rows } as React.CSSProperties}>
             <svg width='0' height='0' className='absolute'><defs dangerouslySetInnerHTML={{ __html: RAJOLA_DEFS }} /></svg>
             {floor(WIPE_COLS, rows).map((t, i) => (
@@ -231,15 +238,16 @@ export default function Header() {
           <div aria-hidden='true' className='mmenu-grain' style={{ backgroundImage: GRAIN }} />
           <div aria-hidden='true' className='mmenu-veil' />
 
-          <nav aria-label={t("primary")} className='wrap relative flex flex-1 flex-col justify-center'>
-            <ol className='flex flex-col'>
+          <nav aria-label={t("primary")} data-lenis-prevent className='wrap relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain'>
+            <ol className='my-auto flex flex-col'>
               {LINKS.map((l, i) => {
                 const active = isActive(l.href);
                 return (
-                  <li key={l.href} className='mmenu-item overflow-hidden' style={{ "--i": i } as React.CSSProperties}>
-                    <Link href={l.href} aria-current={active ? "page" : undefined} className='mmenu-link block py-3'>
+                  <li key={l.href} className='mmenu-item overflow-hidden border-b border-line last:border-0' style={{ "--i": i } as React.CSSProperties}>
+                    <Link href={l.href} aria-current={active ? "page" : undefined} onClick={close} className='mmenu-link flex min-h-11 items-baseline gap-5 py-[clamp(.45rem,1.35dvh,1rem)]'>
+                      <span aria-hidden="true" className="t-label t-num text-muted">{String(i + 1).padStart(2, "0")}</span>
                       <span className='block'>
-                        <span className={cn("font-display text-[clamp(2.25rem,11vw,3.5rem)] font-bold leading-[1] tracking-[-0.035em]", active ? "text-terracota" : "text-hd")}>
+                        <span className={cn("text-[clamp(1.65rem,min(9vw,6dvh),3.5rem)] font-medium leading-none tracking-[-0.045em]", active ? "text-terracota" : "text-hd")}>
                           {t(l.key)}
                           {active && <span aria-hidden='true' className='ml-1 inline-block size-[0.18em] bg-terracota align-baseline' />}
                         </span>
@@ -251,7 +259,7 @@ export default function Header() {
             </ol>
           </nav>
 
-          <div className='mmenu-foot wrap relative space-y-4 border-t border-line py-6'>
+          <div className='mmenu-foot wrap relative space-y-2 border-t border-line py-4'>
             <div className='flex items-center justify-between gap-4'>
               <LocaleSwitch />
             </div>

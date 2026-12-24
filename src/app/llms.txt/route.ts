@@ -8,7 +8,9 @@ export const dynamic = "force-static";
 
 /** llms.txt — a plain-text map of the site for AI assistants (GEO) */
 export async function GET() {
-  const [projects, posts, serviceList] = await Promise.all([getProjects("es"), getPosts("es"), getServices("es")]);
+  const projects = getProjects("es");
+  const posts = await getPosts("es");
+  const serviceList = getServices("es");
   const services = serviceList.map((s) => `- [${s.name}](${absoluteUrl(localePath("es", `/services/${s.slug}`))}) ([EN](${absoluteUrl(localePath("en", `/services/${s.slug}`))}) · [DE](${absoluteUrl(localePath("de", `/services/${s.slug}`))})): ${s.description}`).join("\n");
   const faq = es.faq.items.map((f) => `### ${f.q}\n${f.a}`).join("\n\n");
 
@@ -22,13 +24,13 @@ ${SITE.name} is a creative studio in ${SITE.city}, ${SITE.region} (Spain). Conta
 ${services}
 
 ## Prices (EUR, excl. VAT) · [details](${absoluteUrl(localePath("es", "/pricing"))})
-${[...PLANS.map((p) => `- ${p.name.en}: from €${p.price}. ${p.desc.en} ${p.days.en}.`), ...ADDONS.map((a) => `- ${a.name.en}: €${a.price}${a.per === "month" ? "/month" : " one-off"}. ${a.desc.en}`)].join("\n")}
+${[...PLANS.map((p) => `- ${p.name.en}: ${p.from ? "from " : ""}€${p.price}. ${p.desc.en} ${p.days.en}.`), ...ADDONS.map((a) => `- ${a.name.en}: €${a.price}${a.per === "month" ? "/month" : " one-off"}. ${a.desc.en}`)].join("\n")}
 
 ## Payment terms
 - 50% when the first design is presented (within 5 working days of the first meeting), 50% on approval of the final design, before delivery and launch. The website and domain belong to the client.
 
 ## Founder
-- San Ben Elalia, web developer with 10 years of experience (React, Next.js, GSAP, AWS, AI automations). Book a free 30-min call: https://cal.com/creative-hola/consultoria-30min
+- ${SITE.founder.name}, web developer (React, Next.js, GSAP, AWS, AI automations). Book a free 30-min call: ${SITE.cal.url}
 
 ## Pages
 - [Inicio](${absoluteUrl("/")}) · [Home (EN)](${absoluteUrl(localePath("en", "/"))}) · [Startseite (DE)](${absoluteUrl(localePath("de", "/"))})

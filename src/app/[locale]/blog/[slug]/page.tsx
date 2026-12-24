@@ -14,7 +14,7 @@ import Tile from "@/components/tiles/Tile";
 import TileField from "@/components/tiles/TileField";
 import ReadingProgress from "@/components/blog/ReadingProgress";
 import Toc from "@/components/blog/Toc";
-import { PostList } from "@/components/home/Journal";
+import { PostList } from "@/components/blog/PostList";
 import Cta from "@/components/home/Cta";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };

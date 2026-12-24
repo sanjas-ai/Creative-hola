@@ -8,7 +8,7 @@ import { SITE } from "@/data/site";
  * .env
  *   RESEND_API_KEY=re_...                                   required
  *   CONTACT_TO=creativehola@gmail.com                        optional (default: SITE.formEmail)
- *   CONTACT_FROM="Creative Hola <hola@creativehola.com>"     optional, once the domain is verified in Resend.
+ *   CONTACT_FROM="Turmeda <hola@creativehola.com>"     optional, once the domain is verified in Resend.
  *     Until then Resend's test sender is used, which can only deliver to the email of your Resend account
  *     (sign up with creativehola@gmail.com and it works straight away). With a verified domain the
  *     client also gets an automatic confirmation.
@@ -17,9 +17,9 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const clip = (v: unknown, n = 4000) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 
 const REPLY: Record<string, { subject: string; body: (name: string) => string }> = {
-  es: { subject: "Hemos recibido tu mensaje · Creative Hola", body: (n) => `Hola ${n},<br><br>Gracias por escribirnos. Hemos recibido tu mensaje y te respondemos en menos de 24 horas.<br><br>Si prefieres hablar antes, reserva 30 minutos gratis: <a href="${SITE.cal.url}">${SITE.cal.url}</a><br><br>San · Creative Hola` },
-  en: { subject: "We’ve received your message · Creative Hola", body: (n) => `Hi ${n},<br><br>Thanks for getting in touch. We’ve received your message and will reply within 24 hours.<br><br>If you’d rather talk sooner, book a free 30-minute call: <a href="${SITE.cal.url}">${SITE.cal.url}</a><br><br>San · Creative Hola` },
-  de: { subject: "Wir haben Ihre Nachricht erhalten · Creative Hola", body: (n) => `Hallo ${n},<br><br>vielen Dank für Ihre Nachricht. Wir haben sie erhalten und antworten innerhalb von 24 Stunden.<br><br>Wenn Sie lieber vorher sprechen möchten, buchen Sie 30 Minuten kostenlos: <a href="${SITE.cal.url}">${SITE.cal.url}</a><br><br>San · Creative Hola` },
+  es: { subject: "Hemos recibido tu mensaje · Turmeda", body: (n) => `Hola ${n},<br><br>Gracias por escribirnos. Hemos recibido tu mensaje y te respondemos en menos de 24 horas.<br><br>Si prefieres hablar antes, reserva 30 minutos gratis: <a href="${SITE.cal.url}">${SITE.cal.url}</a><br><br>San · Turmeda` },
+  en: { subject: "We’ve received your message · Turmeda", body: (n) => `Hi ${n},<br><br>Thanks for getting in touch. We’ve received your message and will reply within 24 hours.<br><br>If you’d rather talk sooner, book a free 30-minute call: <a href="${SITE.cal.url}">${SITE.cal.url}</a><br><br>San · Turmeda` },
+  de: { subject: "Wir haben Ihre Nachricht erhalten · Turmeda", body: (n) => `Hallo ${n},<br><br>vielen Dank für Ihre Nachricht. Wir haben sie erhalten und antworten innerhalb von 24 Stunden.<br><br>Wenn Sie lieber vorher sprechen möchten, buchen Sie 30 Minuten kostenlos: <a href="${SITE.cal.url}">${SITE.cal.url}</a><br><br>San · Turmeda` },
 };
 
 async function send(key: string, payload: object) {
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
     .map(([k, v]) => `<tr><td style="background:#f3eee4;font-weight:bold;vertical-align:top">${k}</td><td style="white-space:pre-wrap">${esc(v)}</td></tr>`)
     .join("")}</table></div>`;
 
-  const from = process.env.CONTACT_FROM || "Creative Hola <onboarding@resend.dev>";
+  const from = process.env.CONTACT_FROM || "Turmeda <onboarding@resend.dev>";
   const to = process.env.CONTACT_TO || SITE.formEmail;
 
   try {

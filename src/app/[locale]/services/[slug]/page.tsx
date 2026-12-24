@@ -13,6 +13,7 @@ import IntroWords from "@/components/ui/IntroWords";
 import Tile from "@/components/tiles/Tile";
 import TileField from "@/components/tiles/TileField";
 import Toc from "@/components/blog/Toc";
+import Industries from "@/components/page/Industries";
 import Cta from "@/components/home/Cta";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -20,7 +21,8 @@ type Props = { params: Promise<{ locale: string; slug: string }> };
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return routing.locales.flatMap((locale) => getServiceSlugs().map((slug) => ({ locale, slug })));
+  const slugs = getServiceSlugs();
+  return routing.locales.flatMap((locale) => slugs.map((slug) => ({ locale, slug })));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -47,7 +49,9 @@ export default async function ServicePage({ params }: Props) {
   const t = await getTranslations("servicePage");
   const nav = await getTranslations("nav");
   const url = absoluteUrl(localePath(locale, `/services/${slug}`));
-  const all = await getServices(locale);
+  const services = getServices(locale);
+  const all = services.filter(s => !s.project && !s.advisory);
+  const project = services.find(s => s.slug === slug)?.project;
 
   const schema = {
     "@context": "https://schema.org",
@@ -91,8 +95,8 @@ export default async function ServicePage({ params }: Props) {
             <h1 className='t-h2 mt-8 max-w-[20ch] text-hd' lang={service.lang}><IntroWords text={service.title} delay={0.06} step={0.03} /></h1>
             <p className='intro t-lead mt-8 max-w-[52ch]' style={{ "--d": "0.3s" } as React.CSSProperties} lang={service.lang}>{service.description}</p>
             <div className='intro mt-10 flex flex-wrap gap-3' style={{ "--d": "0.4s" } as React.CSSProperties}>
-              <Link href='/contact' className='btn btn-solid'>{t("cta")} <Arrow className='btn-arrow size-4' /></Link>
-              <Link href='/projects' className='btn'>{t("work")}</Link>
+              <Link href={`/contact?service=${slug}`} className='btn btn-solid'>{t("cta")} <Arrow className='btn-arrow size-4' /></Link>
+              <Link href={project ? `/projects/${project}` : '/projects'} className='btn'>{project ? t("case") : t("work")}</Link>
             </div>
           </div>
           <TileField seed={service.glyph * 17 + 7} cols={24} colsMobile={12} intro='none' />
@@ -111,6 +115,7 @@ export default async function ServicePage({ params }: Props) {
         </div>
       </article>
 
+      <Industries current={slug} />
       {/* Journey strip: the four services as one path, with this page marked */}
       <nav className='wrap border-t border-line pb-[var(--section)] pt-16' aria-label={t("journey")}>
         <p className='t-label flex items-center gap-2.5'><span aria-hidden='true' className='inline-block size-2.5 bg-accent' />{t("journey")}</p>

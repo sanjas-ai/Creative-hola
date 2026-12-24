@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Creative Hola",
-    short_name: "Creative Hola",
+    name: "Turmeda",
+    short_name: "Turmeda",
     start_url: "/",
     display: "browser",
     background_color: "#f3eee4",

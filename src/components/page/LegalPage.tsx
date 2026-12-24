@@ -8,7 +8,7 @@ export default async function LegalPage({ title, sections }: { title: string; se
   return (
     <article className='wrap grid-12 pb-[var(--section)] pt-[calc(var(--header-h)+clamp(4rem,10vw,8rem))]'>
       <header className='col-span-12 md:col-span-10'>
-        <h1 className='t-display'><IntroWords text={title} delay={0.05} /></h1>
+        <h1 className='font-display text-[clamp(1.5rem,7.3vw,7.5rem)] font-bold leading-none tracking-[-0.045em]'><IntroWords text={title} delay={0.05} /></h1>
         <p className='t-label mt-8 text-muted'>{t("updated")}: <time dateTime={LEGAL_UPDATED}>{format.dateTime(new Date(LEGAL_UPDATED), { dateStyle: "long" })}</time></p>
       </header>
       <div className='col-span-12 mt-16 space-y-12 md:col-span-7 md:col-start-4'>

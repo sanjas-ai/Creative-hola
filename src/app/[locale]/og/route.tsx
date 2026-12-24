@@ -19,11 +19,11 @@ const LINE: Record<string, string> = {
 };
 
 // Social share image (served at /og, /en/og and /de/og), in the brand's wide caps:
-// logo, the greeting headline ending in the terracotta square, and the Mallorca palette.
+// logo, the service headline ending in the terracotta square, and the Mallorca palette.
 export async function GET(_req: Request, { params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "hero" });
-  const greeting = "hola"; // the brand word, in every language
+  const greeting = t("line2");
   const dir = path.join(process.cwd(), "src/fonts");
   const [wide, body] = await Promise.all([readFile(path.join(dir, "Archivo-Expanded-ExtraBold.ttf")), readFile(path.join(dir, "Archivo-Medium.ttf"))]);
   const logo = `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LOGO.viewBox}"><path fill="${INK}" d="${LOGO.d}"/></svg>`)}`;
@@ -41,7 +41,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ locale:
             {PLACE[locale] ?? PLACE.es}
           </div>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", fontFamily: "Wide", fontSize: 92, lineHeight: 0.98, letterSpacing: -3, textTransform: "uppercase" }}>
+        <div style={{ display: "flex", flexDirection: "column", fontFamily: "Wide", fontSize: 68, lineHeight: 0.98, letterSpacing: -3, textTransform: "uppercase" }}>
           <span>{t("line1")}</span>
           <span style={{ display: "flex", alignItems: "flex-end" }}>
             {greeting}

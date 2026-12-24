@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { PLANS } from "@/data/pricing";
 import { track } from "@/components/analytics/Analytics";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -11,13 +10,14 @@ import { cn } from "@/lib/utils";
 
 type Status = "idle" | "sending" | "success" | "error";
 const TOTAL = 3;
+type Choice = { key: string; id: string; name: string; type: number };
 
 /**
  * Three short steps instead of one long form: what you need → when → who you are.
  * All steps stay in the DOM (only the current one is shown) so one submit sends everything.
  * Each step is validated before moving on; errors are announced and focus moves to the step heading.
  */
-export default function ContactForm() {
+export default function ContactForm({ choices }: { choices: Choice[] }) {
   const t = useTranslations("contact.form");
   const types = t.raw("types") as string[];
   const timings = t.raw("timings") as string[];
@@ -26,24 +26,27 @@ export default function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [step, setStep] = useState(1);
   const [error, setError] = useState("");
+  const [review, setReview] = useState<FormData>();
   const id = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const headRefs = useRef<(HTMLHeadingElement | null)[]>([]);
   const [plan, setPlan] = useState("");
 
-  // Coming from a price row (/contacto?plan=web): pick "a new website" and pre-write the message
+  // Only accept known catalogue entries. Leave visitor-written text intact.
   useEffect(() => {
-    const id = new URLSearchParams(location.search).get("plan");
-    const p = PLANS.find((x) => x.id === id);
+    const params = new URLSearchParams(location.search);
+    const choice = choices.find(c => params.get(c.key) === c.id);
     const form = formRef.current;
-    if (!p || !form) return;
-    const lang = (["en", "de"].includes(document.documentElement.lang) ? document.documentElement.lang : "es") as "es" | "en" | "de";
-    setPlan(p.name[lang]);
-    const first = form.querySelector<HTMLInputElement>("input[name=type]");
-    if (first) first.checked = true;
+    if (!choice || !form) return;
+    if (choice.key === "plan") setPlan(choice.name);
+    const field = form.querySelectorAll<HTMLInputElement>("input[name=type]")[choice.type];
+    if (field) field.checked = true;
     const msg = form.querySelector<HTMLTextAreaElement>("textarea[name=message]");
-    if (msg && !msg.value) msg.value = t("planNote", { plan: p.name[lang] }) + " ";
-  }, [t]);
+    if (msg && !msg.value) {
+      msg.value = choice.key === "plan" ? t("planNote", { plan: choice.name }) :
+        t(choice.key === "project" ? "projectNote" : "serviceNote", { name: choice.name });
+    }
+  }, [choices, t]);
 
   function validate(n: number) {
     const form = formRef.current!;
@@ -51,9 +54,9 @@ export default function ContactForm() {
     if (n === 1 && !form.querySelector("input[name=type]:checked")) return t("chooseOne");
     if (n === 2 && !form.querySelector("input[name=timing]:checked")) return t("chooseOne");
     for (const el of box.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input[required], textarea[required]")) {
-      if (!el.checkValidity()) {
+      if (!el.value.trim() || !el.checkValidity()) {
         el.focus();
-        return el.validationMessage || t("required");
+        return el.name === "email" && el.value.trim() ? t("invalidEmail") : t("missing", { field: t(el.name) });
       }
     }
     return "";
@@ -61,6 +64,8 @@ export default function ContactForm() {
 
   function go(n: number) {
     setError("");
+    if (n === TOTAL) setReview(new FormData(formRef.current!));
+    setStatus("idle");
     setStep(n);
     requestAnimationFrame(() => headRefs.current[n - 1]?.focus());
   }
@@ -73,6 +78,7 @@ export default function ContactForm() {
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (status === "sending") return;
     if (step < TOTAL) return next(); // Enter on steps 1–2 moves forward
     const msg = validate(step);
     if (msg) return setError(msg);
@@ -111,15 +117,20 @@ export default function ContactForm() {
   const field = "peer w-full border-0 border-b-2 border-line bg-transparent px-0 pb-3 pt-2 font-display text-xl font-semibold outline-none transition-colors placeholder:font-sans placeholder:font-normal placeholder:text-muted focus:border-ink";
   const chip = "block border-2 border-line px-4 py-2.5 font-display text-[0.95rem] font-semibold transition-colors duration-300 hover:border-ink peer-checked:border-ink peer-checked:bg-ink peer-checked:text-mares peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2";
   const head = (n: number) => (
-    <h2 ref={(el) => { headRefs.current[n - 1] = el; }} tabIndex={-1} className='t-h3 text-hd outline-none'>{steps[n - 1]}</h2>
+    <h2 ref={(el) => { headRefs.current[n - 1] = el; }} tabIndex={-1} className='t-h3 text-hd outline-none scroll-mt-[calc(var(--header-h)+2rem)]'>{steps[n - 1]}</h2>
   );
 
   if (status === "success") {
-    return <p role='status' className='t-h3 max-w-[30ch] text-hd'>{t("success")}</p>;
+    return (
+      <div role="status" className="border-t border-line pt-8">
+        <span aria-hidden="true" className="mb-6 grid size-12 place-items-center rounded-full bg-ink text-2xl text-mares">✓</span>
+        <p className="t-h3 max-w-[30ch] text-hd">{t("success")}</p>
+      </div>
+    );
   }
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} className='space-y-10' noValidate>
+    <form ref={formRef} onSubmit={onSubmit} className='space-y-8' onInput={() => setError("")} noValidate>
       <input type='text' name='_honey' tabIndex={-1} autoComplete='off' className='hidden' aria-hidden='true' />
 
       {/* Progress */}
@@ -140,7 +151,7 @@ export default function ContactForm() {
           <div className='mt-4 flex flex-wrap gap-2'>
             {types.map((type) => (
               <label key={type} className='cursor-pointer'>
-                <input type='checkbox' name='type' value={type} className='peer sr-only' onChange={() => setError("")} />
+                <input type='checkbox' name='type' value={type} className='peer sr-only' />
                 <span className={chip}>{type}</span>
               </label>
             ))}
@@ -148,7 +159,7 @@ export default function ContactForm() {
         </fieldset>
         <div>
           <label htmlFor={`${id}-message`} className='t-label'>{t("message")} <span aria-hidden='true'>*</span></label>
-          <textarea id={`${id}-message`} name='message' required rows={4} placeholder={t("messagePlaceholder")} className={cn(field, "resize-y")} />
+          <textarea id={`${id}-message`} name='message' required maxLength={4000} rows={4} placeholder={t("messagePlaceholder")} className={cn(field, "resize-y")} />
         </div>
       </div>
 
@@ -160,7 +171,7 @@ export default function ContactForm() {
           <div className='mt-4 flex flex-wrap gap-2'>
             {timings.map((v) => (
               <label key={v} className='cursor-pointer'>
-                <input type='radio' name='timing' value={v} className='peer sr-only' onChange={() => setError("")} />
+                <input type='radio' name='timing' value={v} className='peer sr-only' />
                 <span className={chip}>{v}</span>
               </label>
             ))}
@@ -182,14 +193,28 @@ export default function ContactForm() {
       {/* 3 · Who you are */}
       <div data-step='3' hidden={step !== 3} className='space-y-10'>
         {head(3)}
+        {review && (
+          <section className="space-y-3 border-y border-line py-5" aria-label={t("review")}>
+            <div className="flex items-center justify-between gap-4">
+              <h3 className="t-label font-semibold">{t("review")}</h3>
+              <button type="button" className="link-u min-h-11" disabled={status === "sending"} onClick={() => go(1)}>
+                {t("edit")}
+              </button>
+            </div>
+            <p className="font-semibold">{review.getAll("type").join(" · ")}</p>
+            <p className="max-h-40 overflow-auto whitespace-pre-wrap [overflow-wrap:anywhere]">{String(review.get("message"))}</p>
+            <p className="text-sm text-muted">{t("timing")} · {String(review.get("timing"))}</p>
+            {review.get("budget") && <p className="text-sm text-muted">{t("budget")} · {String(review.get("budget"))}</p>}
+          </section>
+        )}
         <div className='grid gap-12 md:grid-cols-2'>
           <div>
             <label htmlFor={`${id}-name`} className='t-label'>{t("name")} <span aria-hidden='true'>*</span></label>
-            <input id={`${id}-name`} name='name' required autoComplete='name' className={field} />
+            <input id={`${id}-name`} name='name' required maxLength={120} autoComplete='name' className={field} />
           </div>
           <div>
             <label htmlFor={`${id}-email`} className='t-label'>{t("email")} <span aria-hidden='true'>*</span></label>
-            <input id={`${id}-email`} name='email' type='email' required autoComplete='email' inputMode='email' className={field} />
+            <input id={`${id}-email`} name='email' type='email' required maxLength={200} pattern=".+@.+[.].+" autoComplete='email' inputMode='email' className={field} />
           </div>
         </div>
         <p className='max-w-[40ch] text-sm text-muted'>
@@ -200,13 +225,17 @@ export default function ContactForm() {
       {/* Navigation */}
       <div className='flex flex-wrap items-center gap-3'>
         {step > 1 && (
-          <button type='button' onClick={() => go(step - 1)} className='btn'>{t("back")}</button>
+          <button type='button' disabled={status === "sending"} onClick={() => go(step - 1)} className='btn'>{t("back")}</button>
         )}
         {step < TOTAL ? (
-          <button type='button' onClick={next} className='btn btn-solid'>{t("next")} <Arrow className='btn-arrow size-4' /></button>
+          <button key='next' type='button' onClick={next} className='btn btn-solid'>{t("next")} <Arrow className='btn-arrow size-4' /></button>
         ) : (
-          <button type='submit' disabled={status === "sending"} className='btn btn-solid disabled:opacity-60'>
-            {status === "sending" ? t("sending") : t("submit")} <Arrow className='btn-arrow size-4' />
+          <button key='send' type='submit' disabled={status === "sending"} className='btn btn-solid disabled:opacity-60'>
+            {status === "sending" ? (
+              <><span aria-hidden="true" className="size-4 rounded-full border-2 border-current border-r-transparent motion-safe:animate-spin" />{t("sending")}</>
+            ) : (
+              <>{t("submit")} <Arrow className="btn-arrow size-4" /></>
+            )}
           </button>
         )}
       </div>

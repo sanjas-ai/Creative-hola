@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -15,6 +16,7 @@ import { cn } from "@/lib/utils";
  */
 export default function FloatingBooking() {
   const t = useTranslations("founder");
+  const pathname = usePathname();
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -26,11 +28,11 @@ export default function FloatingBooking() {
       for (const e of entries) { if (e.isIntersecting) visible.add(e.target); else visible.delete(e.target); }
       update();
     });
-    document.querySelectorAll("[data-booking]").forEach((el) => io.observe(el));
+    document.querySelectorAll("[data-booking], footer").forEach((el) => io.observe(el));
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => { io.disconnect(); window.removeEventListener("scroll", onScroll); };
-  }, []);
+  }, [pathname]);
 
   return (
     <div className={cn("booking-float", show && "is-on")} aria-hidden={!show}>

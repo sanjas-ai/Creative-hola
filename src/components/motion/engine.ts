@@ -1,6 +1,10 @@
 import Lenis from "lenis";
-import { gsap, ScrollTrigger, SplitText, prefersReducedMotion } from "./gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
+import { gsap, prefersReducedMotion } from "./gsap";
 import { setLenis, getLenis } from "./lenis-store";
+
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 /**
  * Declarative motion engine (loaded lazily after hydration).
@@ -34,7 +38,7 @@ export function startSmoothScroll() {
 export function animatePage(): () => void {
   const root = document.documentElement;
   const cleanups: (() => void)[] = [];
-  getLenis()?.scrollTo(0, { immediate: true, force: true });
+  if (!location.hash) getLenis()?.scrollTo(0, { immediate: true, force: true });
 
   // Create the context first so late callbacks (onEnter) can register into it
   const ctx = gsap.context(() => {});

@@ -1,3 +1,4 @@
+import Support from "@/components/page/Support";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -90,7 +91,7 @@ export default async function PricingPage({ params }: Props) {
                   </span>
                 )}
                 <h2 className='t-label tracking-[0.14em] text-muted uppercase'>{p.name[lang]}</h2>
-                <p className='mt-7 flex items-start justify-center gap-2 text-hd'>
+                <p className='mt-7 flex items-start justify-center gap-2 text-hd md:max-lg:flex-col md:max-lg:items-center'>
                   {p.from && <span className='t-label mt-1 text-muted'>{t("from")}</span>}
                   <span className='t-num font-display text-[clamp(3rem,5vw,4.25rem)] font-black leading-[0.9] tracking-[-0.04em]'>{eur(p.price, locale)}</span>
                 </p>
@@ -130,6 +131,7 @@ export default async function PricingPage({ params }: Props) {
         <p className='t-label mt-8 text-muted'>{VAT_NOTE[lang]}</p>
       </section>
 
+      <Support />
       {/* The person you deal with */}
       <section className='wrap pb-[var(--section)]' aria-labelledby='direct-title' data-booking=''>
         <div className='grid-12 items-center gap-y-8 border-y border-line py-10 md:py-14'>

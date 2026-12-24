@@ -15,9 +15,6 @@ type Props = HTMLAttributes<HTMLElement> & {
  */
 // A title's closing full stop is painted terracotta: "Let’s talk."
 const withDot = (html: string) => html.replace(/([^.])\.$/, '$1<span class="dot">.</span>');
-// Keep the last two words together so a title never ends with one lonely word
-const glue = (s: string) => s.replace(/ (\S{1,8}) (\S{1,8})$/, " $1\u00a0$2");
-
 export default function SplitTarget({ as = "h2", text, ...rest }: Props) {
-  return createElement(as, { ...rest, dangerouslySetInnerHTML: { __html: /^h[1-3]$/.test(as) ? withDot(escape(glue(text.trim()))) : escape(text) } });
+  return createElement(as, { ...rest, dangerouslySetInnerHTML: { __html: /^h[1-3]$/.test(as) ? withDot(escape(text.trim())) : escape(text) } });
 }
